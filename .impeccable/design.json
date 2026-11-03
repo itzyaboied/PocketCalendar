@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-02T23:36:52.366681+00:00",
+  "title": "Design System: Pocket Calendar",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "today-outline",
+        "value": "inset 0 0 0 1px var(--blue)",
+        "purpose": "Today state only; not elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "button-background",
+        "value": "background .12s ease",
+        "purpose": "Button hover feedback; removed under prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [],
+    "focus": {
+      "value": "2px solid var(--blue)",
+      "offset": "3px",
+      "selector": ":focus-visible"
+    },
+    "layoutNotes": [
+      "Fixed 760px \u00d7 590px popup; no width breakpoints.",
+      "270px editor; 24px column gap.",
+      "Effective date button height 40px, summary top margin 13px, and minmax(0,1fr) grid row come from late CSS overrides.",
+      "Footer storage note uses margin-left:auto."
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Save events and initiate primary operations.",
+      "html": "<button class=\"ds-primary\">Save event</button>",
+      "css": ".ds-primary{font:13px/1.45 'Segoe UI',sans-serif;min-height:34px;padding:7px 12px;border:1px solid var(--line,#dbe2ee);border-radius:6px;cursor:pointer;transition:background .12s ease;background:var(--blue,#284cc2);color:var(--paper,#fff);border-color:var(--blue,#284cc2);font-weight:600}.ds-primary:hover{background:#1e3fa7}.ds-primary:focus-visible{outline:2px solid var(--blue,#284cc2);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-primary{transition:none}}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Today and ordinary secondary actions.",
+      "html": "<button class=\"ds-secondary\">Today</button>",
+      "css": ".ds-secondary{font:13px/1.45 'Segoe UI',sans-serif;min-height:34px;padding:7px 12px;border:1px solid var(--line,#dbe2ee);border-radius:6px;cursor:pointer;transition:background .12s ease;background:var(--paper,#fff);color:var(--ink,#172744)}.ds-secondary:hover{background:var(--tint,#edf2fc)}.ds-secondary:focus-visible{outline:2px solid var(--blue,#284cc2);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-secondary{transition:none}}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Visible labels and clear field boundaries.",
+      "html": "<label class=\"ds-label\">Title<input class=\"ds-field\" placeholder=\"Assignment, exam, coffee\u2026\"></label>",
+      "css": ".ds-label{display:block;font:500 12px/1.45 \"Segoe UI\",sans-serif;color:#435471}.ds-field{display:block;width:100%;min-width:0;font:13px/1.45 \"Segoe UI\",sans-serif;border:1px solid #becbe0;border-radius:5px;background:var(--paper,#fff);color:var(--ink,#172744);padding:7px 9px;margin-top:4px;caret-color:var(--blue,#284cc2)}.ds-field::placeholder{color:#63718a;opacity:1}.ds-field:focus-visible{outline:2px solid var(--blue,#284cc2);outline-offset:3px}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "description": "View navigation with a blue underline for the active view.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-tab ds-active\" aria-current=\"page\">Calendar</button><button class=\"ds-tab\">Import syllabus</button><button class=\"ds-tab\">Backup</button></nav>",
+      "css": ".ds-nav{display:flex;gap:24px;border-bottom:1px solid var(--line,#dbe2ee)}.ds-tab{position:relative;font:13px/1.45 \"Segoe UI\",sans-serif;border:0;border-radius:0;background:transparent;color:var(--muted,#53627c);padding:0 0 11px;min-height:34px;cursor:pointer}.ds-tab:hover,.ds-active{color:var(--blue,#284cc2)}.ds-active{font-weight:650}.ds-active:after{content:\"\";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--blue,#284cc2);border-radius:2px 2px 0 0}.ds-tab:focus-visible{outline:2px solid var(--blue,#284cc2);outline-offset:3px}"
+    },
+    {
+      "name": "Calendar date states",
+      "kind": "custom",
+      "refersTo": "day-selected",
+      "description": "Today is outlined; selection is filled; dots mark events.",
+      "html": "<div class=\"ds-dates\"><button class=\"ds-day ds-today\" aria-current=\"date\">2</button><button class=\"ds-day ds-selected ds-dot\" aria-pressed=\"true\">3</button><button class=\"ds-day\">4</button></div>",
+      "css": ".ds-dates{display:grid;grid-template-columns:repeat(3,48px);gap:4px}.ds-day{height:40px;padding:0 0 2px;border:0;background:transparent;position:relative;font:500 14px/1.45 \"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;border-radius:8px;color:var(--ink,#172744);cursor:pointer}.ds-day:hover{background:var(--tint,#edf2fc)}.ds-today{box-shadow:inset 0 0 0 1px var(--blue,#284cc2);color:var(--blue,#284cc2)}.ds-selected,.ds-selected:hover{background:var(--blue,#284cc2);color:var(--paper,#fff);box-shadow:none}.ds-dot:after{content:\"\";width:4px;height:4px;background:var(--paper,#fff);position:absolute;bottom:5px;left:calc(50% - 2px);border-radius:50%}.ds-day:focus-visible{outline:2px solid var(--blue,#284cc2);outline-offset:3px}"
+    },
+    {
+      "name": "Day editor panel",
+      "kind": "card",
+      "refersTo": "editor",
+      "description": "Pale-blue grouping for the selected day and its event form.",
+      "html": "<aside class=\"ds-editor\"><h2>Tuesday, November 3</h2><p>No events yet.</p></aside>",
+      "css": ".ds-editor{width:270px;background:var(--tint,#edf2fc);color:var(--ink,#172744);border-radius:12px;padding:16px;overflow:auto;font:13px/1.45 \"Segoe UI\",sans-serif}.ds-editor h2{font-size:18px;font-weight:600;line-height:1.25;letter-spacing:-.4px;margin:0 0 6px}.ds-editor p{font-size:12px;color:var(--muted,#53627c);margin:8px 0 14px;line-height:1.5}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Campus wayfinding",
+    "overview": "A familiar blue-and-white calendar for quick operation in a Chrome toolbar popup. White month grid and pale-blue day editor provide flat, practical hierarchy.",
+    "keyCharacteristics": [
+      "Blue action and location signals",
+      "System typography",
+      "Flat surfaces",
+      "Visible labels and keyboard focus"
+    ],
+    "rules": [
+      {
+        "name": "The Selection Rule",
+        "body": "Filled blue means selected; a thin blue inset outline means today when not selected. Selection takes visual precedence.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do preserve seven columns, arrow date navigation, and focus visibility.",
+      "Do check six-row months at the fixed popup dimensions."
+    ],
+    "donts": [
+      "Do not introduce decorative slogans or eyebrow labels.",
+      "Do not add ambient shadows or a promotional dashboard."
+    ]
+  }
+}

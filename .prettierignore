@@ -1,0 +1,16 @@
+node_modules
+dist
+/manifest.json
+/popup.html
+coverage
+test-results
+playwright-report
+.preview
+.agents
+.claude
+.codex
+.impeccable
+DESIGN.md
+REVIEW.md
+PRODUCT.md
+

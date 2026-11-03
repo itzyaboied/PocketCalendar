@@ -1,0 +1,109 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
+import { parseBackup } from '../../domain/backup';
+import type { CalendarEvent } from '../../domain/types';
+import { downloadBackup } from '../../services/download';
+
+interface BackupViewProps {
+  events: readonly CalendarEvent[];
+  isSaving: boolean;
+  onRestore: (events: readonly CalendarEvent[]) => Promise<void>;
+  onNotify: (text: string, tone?: 'success' | 'error' | 'info') => void;
+}
+
+const MAX_BACKUP_SIZE = 5 * 1024 * 1024;
+
+export function BackupView({
+  events,
+  isSaving,
+  onRestore,
+  onNotify,
+}: BackupViewProps) {
+  const fieldId = useId();
+  const [isRestoring, setIsRestoring] = useState(false);
+  const restoreGeneration = useRef(0);
+  const disabled = isSaving || isRestoring;
+
+  useEffect(() => {
+    return () => {
+      restoreGeneration.current += 1;
+    };
+  }, []);
+
+  function exportBackup() {
+    try {
+      downloadBackup(events);
+      onNotify('Backup download started.', 'success');
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'The backup could not be downloaded.';
+      onNotify(`Could not export: ${message}`, 'error');
+    }
+  }
+
+  async function restoreBackup(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file || disabled) return;
+
+    const generation = ++restoreGeneration.current;
+    setIsRestoring(true);
+    onNotify('Reading backup…', 'info');
+
+    try {
+      if (file.size > MAX_BACKUP_SIZE)
+        throw new Error('Backup is too large. Please use a file up to 5 MB.');
+      const text = await file.text();
+      if (generation !== restoreGeneration.current) return;
+      await onRestore(parseBackup(text));
+    } catch (error) {
+      if (generation !== restoreGeneration.current) return;
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'The backup could not be restored.';
+      onNotify(`Could not restore: ${message}`, 'error');
+    } finally {
+      if (generation === restoreGeneration.current) setIsRestoring(false);
+    }
+  }
+
+  return (
+    <>
+      <h2>Back up your calendar</h2>
+      <p className="intro">
+        Events are saved in this Chrome profile. Export a backup before removing
+        the extension or moving to another computer.
+      </p>
+      <button
+        type="button"
+        className="primary"
+        disabled={disabled}
+        onClick={exportBackup}
+      >
+        Download JSON backup
+      </button>
+      <label className="file-label" htmlFor={`${fieldId}-restore`}>
+        {isRestoring ? 'Restoring backup…' : 'Restore JSON backup'}
+        <input
+          id={`${fieldId}-restore`}
+          type="file"
+          accept=".json,application/json"
+          disabled={disabled}
+          aria-describedby={`${fieldId}-restore-hint`}
+          onChange={(event) => void restoreBackup(event)}
+        />
+      </label>
+      <p className="hint" id={`${fieldId}-restore-hint`}>
+        Restore merges events and skips exact duplicates. Choose a Pocket
+        Calendar JSON backup up to 5 MB.
+      </p>
+      <p>
+        PDFs and syllabus text are not saved. Imported events stay until you
+        delete them.
+      </p>
+    </>
+  );
+}

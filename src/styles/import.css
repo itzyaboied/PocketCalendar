@@ -1,0 +1,63 @@
+.file-label {
+  margin-top: 16px;
+}
+input[type='file'] {
+  background: transparent;
+  padding: 8px;
+}
+.import-review {
+  margin: 16px 0 12px;
+}
+.import-review h3 {
+  scroll-margin-top: 6px;
+}
+.review-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.review-toolbar p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.review-actions {
+  display: flex;
+  gap: 8px;
+}
+.candidate {
+  display: grid;
+  grid-template-columns: 22px 125px minmax(0, 1fr);
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.candidate input[type='checkbox'] {
+  width: 16px;
+  min-height: 0;
+  accent-color: var(--blue);
+}
+.candidate small {
+  grid-column: 2 / 4;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.candidate input {
+  margin: 0;
+}
+.add-import {
+  margin-top: 12px;
+  margin-bottom: 10px;
+}
+@media (max-width: 420px) {
+  .candidate {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  .candidate input[type='text'],
+  .candidate small {
+    grid-column: 2;
+  }
+}

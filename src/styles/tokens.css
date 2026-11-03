@@ -1,0 +1,34 @@
+:root {
+  color-scheme: light;
+  --ink: #172744;
+  --muted: #53627c;
+  --line: #dbe2ee;
+  --blue: #284cc2;
+  --blue-hover: #1e3fa7;
+  --tint: #edf2fc;
+  --paper: #fff;
+  --panel-line: #d0daed;
+  --field-line: #becbe0;
+  --label: #435471;
+  --placeholder: #63718a;
+  --outside-date: #69768d;
+  --event-action-line: #bdcae3;
+  --success: #254b32;
+  --error: #a12626;
+  --selection: #cbd8ff;
+  --scrollbar: #aebcd5;
+  --radius-field: 5px;
+  --radius-button: 6px;
+  --radius-day: 8px;
+  --radius-panel: 12px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  font:
+    13px / 1.45 'Segoe UI',
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}

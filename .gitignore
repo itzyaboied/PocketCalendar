@@ -1,0 +1,17 @@
+node_modules/
+dist/
+/manifest.json
+/popup.html
+coverage/
+playwright-report/
+test-results/
+.preview/
+.DS_Store
+*.local
+
+*.local.json
+
+# Vendored third-party AI tooling (installed locally)
+.agents/skills/
+.claude/skills/
+.claude/agents/
