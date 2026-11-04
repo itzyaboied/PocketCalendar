@@ -1,9 +1,12 @@
 import { serializeBackup } from '../domain/backup';
 import { toIsoDate } from '../domain/dates';
-import type { CalendarEvent } from '../domain/types';
+import type { CalendarEvent, ClassDefinition } from '../domain/types';
 
-export function downloadBackup(events: readonly CalendarEvent[]): void {
-  const blob = new Blob([serializeBackup(events)], {
+export function downloadBackup(
+  events: readonly CalendarEvent[],
+  classes: readonly ClassDefinition[] = [],
+): void {
+  const blob = new Blob([serializeBackup(events, classes)], {
     type: 'application/json;charset=utf-8',
   });
   const url = URL.createObjectURL(blob);

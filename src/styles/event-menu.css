@@ -1,0 +1,61 @@
+.event-menu-anchor {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.event-context-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 5px;
+  width: 196px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-button);
+  z-index: 30;
+}
+@supports (position-area: block-end) {
+  .event-context-popover {
+    position-anchor: var(--event-menu-anchor);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+  }
+}
+.event-context-popover[data-clamped] {
+  position-anchor: auto;
+  position-area: none;
+  left: var(--event-menu-left);
+  top: var(--event-menu-top);
+}
+.event-context-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.event-context-menu button {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 0;
+  text-align: left;
+  background: transparent;
+}
+.event-context-menu button:hover,
+.event-context-menu button:focus-visible {
+  color: var(--blue);
+  background: var(--tint);
+}
+.event-context-menu .event-menu-delete {
+  color: var(--error);
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--radius-field) var(--radius-field);
+  margin-top: 3px;
+}

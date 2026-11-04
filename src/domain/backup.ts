@@ -1,7 +1,16 @@
 import { createEvent } from './events';
-import type { BackupData, CalendarEvent } from './types';
+import { parseStoredClasses } from './classes';
+import type { BackupData, CalendarEvent, ClassDefinition } from './types';
 
 export function parseBackup(text: string): CalendarEvent[] {
+  return parseCalendarBackup(text).events;
+}
+
+/** Optional class metadata extends version 1 without invalidating old backups. */
+export function parseCalendarBackup(text: string): {
+  events: CalendarEvent[];
+  classes?: ClassDefinition[];
+} {
   let value: unknown;
   try {
     value = JSON.parse(text) as unknown;
@@ -24,10 +33,20 @@ export function parseBackup(text: string): CalendarEvent[] {
   }
 
   // Restored IDs are new: identity for merging is date/time/title/course, not UUID.
-  return value.events.map((event: unknown) => createEvent(event));
+  const events = value.events.map((event: unknown) => createEvent(event));
+  return 'classes' in value
+    ? { events, classes: parseStoredClasses(value.classes) }
+    : { events };
 }
 
-export function serializeBackup(events: readonly CalendarEvent[]): string {
-  const backup: BackupData = { version: 1, events: [...events] };
+export function serializeBackup(
+  events: readonly CalendarEvent[],
+  classes: readonly ClassDefinition[] = [],
+): string {
+  const backup: BackupData = {
+    version: 1,
+    events: [...events],
+    ...(classes.length ? { classes: parseStoredClasses(classes) } : {}),
+  };
   return JSON.stringify(backup, null, 2);
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseBackup, serializeBackup } from './backup';
+import { parseBackup, parseCalendarBackup, serializeBackup } from './backup';
 import { createEvent, mergeEvents } from './events';
 
 const event = createEvent(
@@ -33,6 +33,31 @@ describe('version 1 backup compatibility', () => {
         '{"version":1,"events":[{"title":"Exam","date":"2026-10-28"}]}',
       )[0],
     ).toMatchObject({ time: '', course: '' });
+  });
+
+  it('round-trips class colors while accepting legacy backups without them', () => {
+    const classes = [{ name: 'Biology', color: '#284cc2' }];
+    const text = serializeBackup([event], classes);
+    expect(JSON.parse(text)).toEqual({ version: 1, events: [event], classes });
+    expect(parseCalendarBackup(text)).toMatchObject({ classes });
+    expect(parseBackup(text)[0]?.course).toBe('Biology');
+    expect(parseCalendarBackup('{"version":1,"events":[]}')).toEqual({
+      events: [],
+    });
+  });
+
+  it('rejects invalid class metadata before returning any restored events', () => {
+    for (const classes of [
+      'bad data',
+      [{ name: '', color: '#284cc2' }],
+      [{ name: 'Biology', color: 'url(https://example.test)' }],
+    ]) {
+      expect(() =>
+        parseCalendarBackup(
+          JSON.stringify({ version: 1, events: [event], classes }),
+        ),
+      ).toThrow();
+    }
   });
 
   it('rejects invalid JSON, unknown versions, invalid structure, and invalid events', () => {

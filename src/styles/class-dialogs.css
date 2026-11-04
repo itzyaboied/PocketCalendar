@@ -1,0 +1,64 @@
+.class-action-dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 20px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  overflow: auto;
+}
+.class-action-dialog:modal {
+  overscroll-behavior: contain;
+}
+.class-action-dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.class-action-dialog h2 {
+  margin-bottom: 6px;
+}
+.class-dialog-description {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.class-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.class-dialog-destructive {
+  color: var(--paper);
+  background: var(--error);
+  border-color: var(--error);
+  font-weight: 600;
+}
+.class-dialog-destructive:hover {
+  background: color-mix(in srgb, var(--error) 85%, var(--ink));
+}
+.class-dialog-progress {
+  min-height: 18px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.class-dialog-progress[aria-hidden='true'] {
+  visibility: hidden;
+}
+.class-edit-dialog .event-form {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+.class-edit-dialog .event-form > h3 {
+  display: none;
+}
+.class-action-dialog input:user-invalid {
+  border-color: var(--error);
+}

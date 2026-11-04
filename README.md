@@ -21,7 +21,13 @@ This is a locally installable extension, not a Chrome Web Store listing. Chrome 
 
 Browse months, click any day, and add a title, optional time, and class/category. Use Edit or Delete next to an event. Undo is available immediately after deletion. Events save in this Chrome profile's local extension storage.
 
+The day panel on the right slides like a drawer: drag its left edge (or swipe on the panel) to the right to close it, and drag the edge strip left to open it again. Clicking the edge strip, or pressing the Left/Right arrow keys while it is focused, also works. Inside the panel, the tab on top of the create form slides the form down so the day's events fill the panel; its arrow flips up, so click it again to bring the form back. Unsaved form text is kept, and both choices are remembered on this device.
+
 Use **Day**, **Week**, **Month**, and **Year** beside the calendar heading to change views. Day separates all-day events from a chronological schedule; Week groups events under their dates, starting on Sunday. Both show times and class/category labels, with Edit opening the selected event in the day editor. Year shows all 12 months with event counts; click a month to open its calendar. The arrows move by the active day, week, month, or year. Switching views preserves an unsaved editor draft; selecting a date or event replaces it. Today returns to the current date while keeping the active view.
+
+**Classes**, beside Backup, groups events by their class name and lets you save a custom color for each class. Matching names ignore capitalization and extra spaces. Existing events without a class remain in Unassigned events. Month view shows one colored dot per distinct class on a date; additional events in the same class do not add dots. Dots spread around the inside of the date cell, forming a colored halo at twelve classes. Day, Week, and Year do not show these markers. Class names are also included in date descriptions for screen readers.
+
+Each class card has **Clear events** (deletes every event in the class but keeps the class and its color) and **Delete class** (deletes the class, its color, and all its events). Each event row has **Edit** and **Delete**. Right-click an event (or press Shift+F10 on its Edit button) for quick actions: Change class, Move to date, Postpone 1 week, Make all-day, Duplicate, Show in calendar, Copy details, Edit, and Delete. Changing an event's class keeps its title, date, and time. Deletions can be undone from the status bar right afterward.
 
 The Chrome toolbar popup is anchored to the icon and closes on outside clicks; saved events persist. Unsaved form edits and import previews survive tab switches inside the popup, but end when the popup closes. Arrow keys move the selected day; Home/End move to the beginning/end of its week; Page Up/Down move by month (Shift moves by year). Chrome controls the popup's outer window and placement. The extension does not read or modify the page you're viewing.
 
@@ -30,7 +36,7 @@ The Chrome toolbar popup is anchored to the icon and closes on outside clicks; s
 If you meant **Canvas LMS**, download the syllabus PDF from your class. If you meant **Canva**, export the design as a PDF with selectable text. No direct account connection is needed.
 
 1. Open Import syllabus.
-2. Enter the class and the year to use for dates without an explicit year.
+2. Enter a required class name, choose its color, and enter the year to use for dates without an explicit year. An existing class reuses its saved color.
 3. Choose month/day or day/month for numeric dates.
 4. Upload a PDF or TXT file, or paste the syllabus/schedule.
 5. Click Find dates. Scroll to see all results.
@@ -47,7 +53,7 @@ Text-only PDFs are supported, up to 20 MB and 150 pages. Image-only scans requir
 
 Only the storage permission is requested. No host access, analytics, remote code, server, account, or API keys. PDF.js is bundled locally. The uploaded syllabus and pasted text are not saved; only the events you choose are stored. There is no Google Calendar synchronization or notification system in this version.
 
-Backup downloads a JSON file. Restore merges it and skips exact duplicates. Removing the extension or deleting the Chrome profile can remove stored events, so back up first.
+Backup downloads a JSON file containing events and customized class colors. Restore merges it, skips exact duplicate events, and keeps colors already chosen for existing classes. Older version 1 backups without class colors still work. Removing the extension or deleting the Chrome profile can remove stored events, so back up first.
 
 ## Implementation and checks
 

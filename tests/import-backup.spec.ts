@@ -137,6 +137,7 @@ test('preserves the selected day and clears the unsaved editor after importing',
     .fill('Draft course');
 
   await openImport(page);
+  await page.getByLabel('Class name', { exact: true }).fill('History');
   await page
     .getByLabel('Or paste syllabus text')
     .fill('2026-11-20 Imported assignment');
@@ -173,6 +174,7 @@ test('uses DMY and fallback years while respecting explicit years', async ({
 }) => {
   await openCalendar(page);
   await openImport(page);
+  await page.getByLabel('Class name', { exact: true }).fill('History');
   await page.getByLabel('Year for dates without a year').fill('2032');
   await page
     .getByRole('combobox', { name: 'Numeric dates', exact: true })
@@ -246,6 +248,7 @@ test('validates every selected import before saving and preserves a failed revie
 }) => {
   await openCalendar(page, [existingEvent]);
   await openImport(page);
+  await page.getByLabel('Class name', { exact: true }).fill('History');
   await page
     .getByLabel('Or paste syllabus text')
     .fill('2026-11-03 Valid task\n2026-11-04 Needs a title');
@@ -274,6 +277,7 @@ for (const extension of ['txt', 'pdf'] as const) {
   }) => {
     await openCalendar(page);
     await openImport(page);
+    await page.getByLabel('Class name', { exact: true }).fill('Biology');
     const text = 'October 28 2026 - Uploaded midterm';
     await page.getByLabel('Choose syllabus', { exact: true }).setInputFiles({
       name: `schedule.${extension}`,

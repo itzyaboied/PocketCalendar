@@ -1,9 +1,10 @@
-export type AppView = 'calendar' | 'import' | 'backup';
+export type AppView = 'calendar' | 'import' | 'backup' | 'classes';
 
 const VIEWS: { id: AppView; label: string }[] = [
   { id: 'calendar', label: 'Calendar' },
   { id: 'import', label: 'Import syllabus' },
   { id: 'backup', label: 'Backup' },
+  { id: 'classes', label: 'Classes' },
 ];
 
 interface AppNavigationProps {

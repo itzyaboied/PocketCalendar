@@ -1,53 +1,118 @@
 import { useId, useState } from 'react';
 import type { CalendarMode } from '../../domain/calendar-view';
 import { fromIsoDate, startOfMonth, toIsoDate } from '../../domain/dates';
-import type { CalendarEvent, EventDraft } from '../../domain/types';
+import type {
+  CalendarEvent,
+  ClassDefinition,
+  EventDraft,
+} from '../../domain/types';
 import { CalendarGrid } from './CalendarGrid';
 import { CalendarToolbar } from './CalendarToolbar';
 import { AgendaView } from './AgendaView';
 import { DayEditor } from './DayEditor';
+import { EditorDrawer } from './EditorDrawer';
 import { YearView } from './YearView';
+
+const EDITOR_OPEN_KEY = 'pocket-calendar:editor-open';
+const CREATE_OPEN_KEY = 'pocket-calendar:create-open';
+
+/** Per-device conveniences: storage may be unavailable, so default to open. */
+function readOpen(key: string): boolean {
+  try {
+    return localStorage.getItem(key) !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+function writeOpen(key: string, open: boolean) {
+  try {
+    localStorage.setItem(key, String(open));
+  } catch {
+    // Not remembering the panel state is harmless.
+  }
+}
+
+/** Panel open/closed state that survives remounts and popup reopening. */
+function useRememberedOpen(key: string) {
+  const [open, setOpen] = useState(() => readOpen(key));
+  function change(next: boolean) {
+    setOpen(next);
+    writeOpen(key, next);
+  }
+  return [open, change] as const;
+}
 
 interface CalendarViewProps {
   events: readonly CalendarEvent[];
+  classes: readonly ClassDefinition[];
   isSaving: boolean;
   todayRequest: number;
+  /** Opens the calendar on a chosen date, e.g. from the Classes tab. */
+  focusRequest?: { date: string; version: number } | null;
   editorResetRequest: number;
   onSave: (draft: EventDraft, id?: string) => Promise<void>;
   onDelete: (event: CalendarEvent) => Promise<void>;
 }
 
-type CalendarWorkspaceProps = Omit<CalendarViewProps, 'todayRequest'> & {
+type CalendarWorkspaceProps = Omit<
+  CalendarViewProps,
+  'todayRequest' | 'focusRequest'
+> & {
+  initialDate?: string;
+  editorOpen: boolean;
+  onEditorOpenChange: (open: boolean) => void;
+  createOpen: boolean;
+  onCreateOpenChange: (open: boolean) => void;
   mode: CalendarMode;
   onModeChange: (mode: CalendarMode) => void;
 };
 
 /** Remounting the workspace makes Today an explicit reset of navigation and drafts. */
-export function CalendarView({ todayRequest, ...props }: CalendarViewProps) {
+export function CalendarView({
+  todayRequest,
+  focusRequest,
+  ...props
+}: CalendarViewProps) {
   const [mode, setMode] = useState<CalendarMode>('month');
+  const [editorOpen, setEditorOpen] = useRememberedOpen(EDITOR_OPEN_KEY);
+  const [createOpen, setCreateOpen] = useRememberedOpen(CREATE_OPEN_KEY);
+
   return (
     <CalendarWorkspace
-      key={todayRequest}
+      key={`${todayRequest}:${focusRequest?.version ?? 0}`}
       {...props}
+      {...(focusRequest ? { initialDate: focusRequest.date } : {})}
       mode={mode}
       onModeChange={setMode}
+      editorOpen={editorOpen}
+      onEditorOpenChange={setEditorOpen}
+      createOpen={createOpen}
+      onCreateOpenChange={setCreateOpen}
     />
   );
 }
 
 function CalendarWorkspace({
   events,
+  classes,
   isSaving,
   editorResetRequest,
   onSave,
   onDelete,
   mode,
   onModeChange,
+  initialDate,
+  editorOpen,
+  onEditorOpenChange,
+  createOpen,
+  onCreateOpenChange,
 }: CalendarWorkspaceProps) {
   const headingId = useId();
+  const panelId = useId();
   const [today] = useState(() => toIsoDate(new Date()));
-  const [selected, setSelected] = useState(today);
-  const [date, setDate] = useState(() => fromIsoDate(today));
+  const [selected, setSelected] = useState(initialDate ?? today);
+  const [date, setDate] = useState(() => fromIsoDate(initialDate ?? today));
   const [selectionVersion, setSelectionVersion] = useState(0);
   const [editRequest, setEditRequest] = useState<{
     event: CalendarEvent;
@@ -69,6 +134,9 @@ function CalendarWorkspace({
     setDate(fromIsoDate(event.date));
     setEditRequest({ event, resetVersion: editorResetRequest });
     setSelectionVersion((current) => current + 1);
+    // Editing needs the form, so reveal both the drawer and the create sheet.
+    onEditorOpenChange(true);
+    onCreateOpenChange(true);
   }
 
   function changeMode(next: CalendarMode) {
@@ -111,6 +179,7 @@ function CalendarWorkspace({
             selected={selected}
             today={today}
             events={events}
+            classes={classes}
             disabled={isSaving}
             onSelect={selectDate}
           />
@@ -136,19 +205,28 @@ function CalendarWorkspace({
           />
         )}
       </div>
-      <DayEditor
-        key={`${selected}:${selectionVersion}:${editorResetRequest}`}
-        selectedDate={selected}
-        events={dayEvents}
-        initialEditingEvent={
-          editRequest?.resetVersion === editorResetRequest
-            ? editRequest.event
-            : null
-        }
-        isSaving={isSaving}
-        onSave={saveEvent}
-        onDelete={onDelete}
-      />
+      <EditorDrawer
+        open={editorOpen}
+        panelId={panelId}
+        onOpenChange={onEditorOpenChange}
+      >
+        <DayEditor
+          key={`${selected}:${selectionVersion}:${editorResetRequest}`}
+          selectedDate={selected}
+          events={dayEvents}
+          initialEditingEvent={
+            editRequest?.resetVersion === editorResetRequest
+              ? editRequest.event
+              : null
+          }
+          isSaving={isSaving}
+          onSave={saveEvent}
+          onDelete={onDelete}
+          panelId={panelId}
+          createOpen={createOpen}
+          onCreateOpenChange={onCreateOpenChange}
+        />
+      </EditorDrawer>
     </div>
   );
 }

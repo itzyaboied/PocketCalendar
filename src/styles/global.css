@@ -2,6 +2,9 @@
 @import './calendar.css';
 @import './calendar-views.css';
 @import './import.css';
+@import './classes.css';
+@import './event-menu.css';
+@import './class-dialogs.css';
 
 * {
   box-sizing: border-box;
@@ -296,8 +299,17 @@ textarea {
       flex: none;
     }
     .layout {
-      grid-template-columns: minmax(0, 1fr);
+      flex-direction: column;
+      gap: 12px;
       height: auto;
+    }
+    /* Narrow screens: the drawer stacks below the calendar, still sliding sideways. */
+    .editor-drawer {
+      --drawer-width: calc(100vw - 32px - var(--space-6));
+      align-self: flex-end;
+    }
+    .editor-drawer-grip {
+      min-height: 96px;
     }
     .status-bar {
       flex-wrap: wrap;

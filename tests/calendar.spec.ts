@@ -287,3 +287,110 @@ test('retains the event draft and saved state when a storage write fails', async
   await expect(page.locator('.event')).toHaveCount(0);
   expect(await readStoredEvents(page)).toHaveLength(0);
 });
+
+async function dragGrip(page: Page, distance: number, stepDelay = 0) {
+  const grip = page.getByRole('button', { name: 'Event panel', exact: true });
+  const box = await grip.boundingBox();
+  if (!box) throw new Error('Missing drawer grip');
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let step = 1; step <= 10; step += 1) {
+    await page.mouse.move(x + (distance * step) / 10, y);
+    if (stepDelay) await page.waitForTimeout(stepDelay);
+  }
+  await page.mouse.up();
+}
+
+async function drawerWidth(page: Page) {
+  return (await page.locator('.editor-drawer-clip').boundingBox())?.width ?? 0;
+}
+
+test('slides the event panel closed and open by dragging its edge, keeping a draft', async ({
+  page,
+}) => {
+  await openCalendar(page);
+  const grip = page.getByRole('button', { name: 'Event panel', exact: true });
+  await expect(grip).toHaveAttribute('aria-expanded', 'true');
+  await page.getByLabel('Title').fill('Draft study session');
+
+  await dragGrip(page, 220);
+  await expect(grip).toHaveAttribute('aria-expanded', 'false');
+  await expect.poll(() => drawerWidth(page)).toBe(0);
+  await expect(page.getByLabel('Title')).not.toBeFocused();
+
+  // A slow, short drag snaps back instead of opening.
+  await dragGrip(page, -60, 40);
+  await expect(grip).toHaveAttribute('aria-expanded', 'false');
+
+  await dragGrip(page, -220);
+  await expect(grip).toHaveAttribute('aria-expanded', 'true');
+  await expect.poll(() => drawerWidth(page)).toBe(270);
+  await expect(page.getByLabel('Title')).toHaveValue('Draft study session');
+
+  // Keyboard and click alternatives, and the choice is remembered.
+  await grip.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(grip).toHaveAttribute('aria-expanded', 'false');
+  await page.reload();
+  await expect(page.locator('.view[data-view="calendar"]')).toBeVisible();
+  await expect(grip).toHaveAttribute('aria-expanded', 'false');
+  await grip.click();
+  await expect(grip).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('swiping right on the panel body closes it', async ({ page }) => {
+  await openCalendar(page);
+  const heading = page.locator('.day-editor h2');
+  const box = await heading.boundingBox();
+  if (!box) throw new Error('Missing panel heading');
+  await page.mouse.move(box.x + 10, box.y + box.height / 2);
+  await page.mouse.down();
+  for (let step = 1; step <= 10; step += 1) {
+    await page.mouse.move(box.x + 10 + step * 20, box.y + box.height / 2);
+  }
+  await page.mouse.up();
+  await expect(
+    page.getByRole('button', { name: 'Event panel', exact: true }),
+  ).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('slides the create form down to show more of the day events', async ({
+  page,
+}) => {
+  const events = Array.from({ length: 6 }, (_, index) => ({
+    id: `busy-${index}`,
+    title: `Busy event ${index + 1}`,
+    date: '2026-11-02',
+    time: `0${index + 1}:00`,
+    course: '',
+  }));
+  await openCalendar(page, events);
+  const list = page.locator('.day-events');
+  const openHeight = (await list.boundingBox())?.height ?? 0;
+  const hide = page.getByRole('button', { name: 'Hide add an event form' });
+  await expect(hide).toHaveAttribute('aria-expanded', 'true');
+  await page.getByLabel('Title').fill('Kept draft');
+
+  await hide.click();
+  const show = page.getByRole('button', { name: 'Show add an event form' });
+  await expect(show).toHaveAttribute('aria-expanded', 'false');
+  await expect(show).toContainText('Add an event');
+  await expect
+    .poll(async () => (await list.boundingBox())?.height ?? 0)
+    .toBeGreaterThan(openHeight + 150);
+  await expect(page.getByLabel('Title')).not.toBeInViewport();
+
+  await show.click();
+  await expect(page.getByLabel('Title')).toHaveValue('Kept draft');
+  await expect(
+    page.getByRole('button', { name: 'Save event', exact: true }),
+  ).toBeInViewport();
+
+  // Editing an event reopens a collapsed form.
+  await page.getByRole('button', { name: 'Hide add an event form' }).click();
+  await page.getByRole('button', { name: 'Edit Busy event 1' }).click();
+  await expect(page.getByLabel('Title')).toHaveValue('Busy event 1');
+  await expect(page.getByLabel('Title')).toBeInViewport();
+});

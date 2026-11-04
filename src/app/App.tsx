@@ -1,8 +1,13 @@
 import { useState } from 'react';
-import type { CalendarEvent, EventDraft } from '../domain/types';
+import type {
+  CalendarEvent,
+  ClassDefinition,
+  EventDraft,
+} from '../domain/types';
 import { CalendarView } from '../features/calendar/CalendarView';
 import { ImportView } from '../features/import/ImportView';
 import { BackupView } from '../features/backup/BackupView';
+import { ClassesView } from '../features/classes/ClassesView';
 import { useEvents } from '../hooks/useEvents';
 import { errorMessage } from '../services/errors';
 import { AppHeader } from './AppHeader';
@@ -15,6 +20,10 @@ export function App() {
   const calendar = useEvents();
   const [view, setView] = useState<AppView>('calendar');
   const [todayRequest, setTodayRequest] = useState(0);
+  const [focusRequest, setFocusRequest] = useState<{
+    date: string;
+    version: number;
+  } | null>(null);
   const [editorResetRequest, setEditorResetRequest] = useState(0);
   const [notice, setNotice] = useState<Notice | null>(null);
 
@@ -29,7 +38,42 @@ export function App() {
 
   function goToToday() {
     navigate('calendar');
+    setFocusRequest(null);
     setTodayRequest((value) => value + 1);
+  }
+
+  function showInCalendar(date: string) {
+    navigate('calendar');
+    setFocusRequest((current) => ({
+      date,
+      version: (current?.version ?? 0) + 1,
+    }));
+  }
+
+  function countLabel(count: number) {
+    return `${count} ${count === 1 ? 'event' : 'events'}`;
+  }
+
+  async function clearClass(name: string) {
+    const count = await calendar.clearClassEvents(name);
+    setNotice({
+      text: `${countLabel(count)} deleted from ${name || 'Unassigned events'}.`,
+      tone: 'success',
+      undo: true,
+    });
+  }
+
+  async function deleteClass(name: string) {
+    const count = await calendar.deleteClass(name, 'delete-events');
+    setNotice({
+      text: `${name} and its ${countLabel(count)} deleted.`,
+      tone: 'success',
+      undo: true,
+    });
+  }
+
+  async function duplicateEvent(id: string) {
+    await calendar.duplicateEvent(id);
   }
 
   async function save(draft: EventDraft, id?: string) {
@@ -45,7 +89,7 @@ export function App() {
   async function undo() {
     try {
       await calendar.undoDelete();
-      notify('Event restored.', 'success');
+      notify('Changes undone.', 'success');
     } catch (error) {
       setNotice({
         text: `Could not undo: ${errorMessage(error)}`,
@@ -55,8 +99,11 @@ export function App() {
     }
   }
 
-  async function importEvents(drafts: readonly EventDraft[]) {
-    const result = await calendar.importEvents(drafts);
+  async function importEvents(
+    drafts: readonly EventDraft[],
+    classDefinition: ClassDefinition,
+  ) {
+    const result = await calendar.importEvents(drafts, classDefinition);
     setView('calendar');
     setEditorResetRequest((value) => value + 1);
     notify(
@@ -65,8 +112,11 @@ export function App() {
     );
   }
 
-  async function restore(events: readonly CalendarEvent[]) {
-    const result = await calendar.restoreEvents(events);
+  async function restore(
+    events: readonly CalendarEvent[],
+    classes?: readonly ClassDefinition[],
+  ) {
+    const result = await calendar.restoreEvents(events, classes);
     notify(
       `${result.added} events restored${result.skipped ? ` · ${result.skipped} duplicates skipped` : ''}.`,
       'success',
@@ -112,8 +162,10 @@ export function App() {
           >
             <CalendarView
               events={calendar.events}
+              classes={calendar.classes}
               isSaving={calendar.isSaving}
               todayRequest={todayRequest}
+              focusRequest={focusRequest}
               editorResetRequest={editorResetRequest}
               onSave={save}
               onDelete={remove}
@@ -126,6 +178,7 @@ export function App() {
             aria-label="Import syllabus"
           >
             <ImportView
+              classes={calendar.classes}
               isSaving={calendar.isSaving}
               onImport={importEvents}
               onNotify={notify}
@@ -139,9 +192,32 @@ export function App() {
           >
             <BackupView
               events={calendar.events}
+              classes={calendar.classes}
               isSaving={calendar.isSaving}
               onRestore={restore}
               onNotify={notify}
+            />
+          </section>
+          <section
+            className="view"
+            data-view="classes"
+            hidden={view !== 'classes'}
+            aria-label="Classes"
+          >
+            <ClassesView
+              events={calendar.events}
+              classes={calendar.classes}
+              isSaving={calendar.isSaving}
+              onColorChange={calendar.saveClassColor}
+              onNotify={notify}
+              onSaveEvent={calendar.saveEvent}
+              onDeleteEvent={remove}
+              onClearClass={clearClass}
+              onDeleteClass={deleteClass}
+              onChangeClass={calendar.changeEventClass}
+              onMoveDate={calendar.moveEventDate}
+              onDuplicate={duplicateEvent}
+              onShowInCalendar={showInCalendar}
             />
           </section>
         </>

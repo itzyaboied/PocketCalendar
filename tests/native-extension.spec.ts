@@ -552,6 +552,9 @@ for (const installation of installations) {
       await page
         .getByRole('button', { name: 'Import syllabus', exact: true })
         .click();
+      await page
+        .getByLabel('Class name', { exact: true })
+        .fill('Native course');
       await page.getByLabel('Choose syllabus', { exact: true }).setInputFiles({
         name: 'native-syllabus.pdf',
         mimeType: 'application/pdf',

@@ -1,13 +1,17 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { parseBackup } from '../../domain/backup';
-import type { CalendarEvent } from '../../domain/types';
+import { parseCalendarBackup } from '../../domain/backup';
+import type { CalendarEvent, ClassDefinition } from '../../domain/types';
 import { downloadBackup } from '../../services/download';
 
 interface BackupViewProps {
   events: readonly CalendarEvent[];
+  classes: readonly ClassDefinition[];
   isSaving: boolean;
-  onRestore: (events: readonly CalendarEvent[]) => Promise<void>;
+  onRestore: (
+    events: readonly CalendarEvent[],
+    classes?: readonly ClassDefinition[],
+  ) => Promise<void>;
   onNotify: (text: string, tone?: 'success' | 'error' | 'info') => void;
 }
 
@@ -15,6 +19,7 @@ const MAX_BACKUP_SIZE = 5 * 1024 * 1024;
 
 export function BackupView({
   events,
+  classes,
   isSaving,
   onRestore,
   onNotify,
@@ -32,7 +37,7 @@ export function BackupView({
 
   function exportBackup() {
     try {
-      downloadBackup(events);
+      downloadBackup(events, classes);
       onNotify('Backup download started.', 'success');
     } catch (error) {
       const message =
@@ -57,7 +62,8 @@ export function BackupView({
         throw new Error('Backup is too large. Please use a file up to 5 MB.');
       const text = await file.text();
       if (generation !== restoreGeneration.current) return;
-      await onRestore(parseBackup(text));
+      const backup = parseCalendarBackup(text);
+      await onRestore(backup.events, backup.classes);
     } catch (error) {
       if (generation !== restoreGeneration.current) return;
       const message =
@@ -97,8 +103,8 @@ export function BackupView({
         />
       </label>
       <p className="hint" id={`${fieldId}-restore-hint`}>
-        Restore merges events and skips exact duplicates. Choose a Pocket
-        Calendar JSON backup up to 5 MB.
+        Restore merges events and class colors, keeps existing class colors, and
+        skips exact duplicates. Choose a Pocket Calendar JSON backup up to 5 MB.
       </p>
       <p>
         PDFs and syllabus text are not saved. Imported events stay until you

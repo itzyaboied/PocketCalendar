@@ -1,12 +1,14 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { KeyboardEvent } from 'react';
+import { getDateClasses } from '../../domain/classes';
 import {
   addDays,
   getCalendarDays,
   toIsoDate,
   validDate,
 } from '../../domain/dates';
-import type { CalendarEvent } from '../../domain/types';
+import type { CalendarEvent, ClassDefinition } from '../../domain/types';
+import { MonthClassMarkers } from './MonthClassMarkers';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const dayFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' });
@@ -17,6 +19,7 @@ interface CalendarGridProps {
   selected: string;
   today: string;
   events: readonly CalendarEvent[];
+  classes: readonly ClassDefinition[];
   disabled: boolean;
   onSelect: (date: string) => void;
 }
@@ -38,6 +41,7 @@ export function CalendarGrid({
   selected,
   today,
   events,
+  classes,
   disabled,
   onSelect,
 }: CalendarGridProps) {
@@ -45,7 +49,6 @@ export function CalendarGrid({
   const pendingFocus = useRef<string | null>(null);
   const days = getCalendarDays(month);
   const visibleDates = new Set(days.map(toIsoDate));
-  const eventDates = new Set(events.map((event) => event.date));
   const monthKey = toIsoDate(month).slice(0, 7);
   const eventCount = events.filter((event) =>
     event.date.startsWith(monthKey),
@@ -107,11 +110,12 @@ export function CalendarGrid({
       <div className="calendar-days" role="group" aria-labelledby={headingId}>
         {days.map((day) => {
           const key = toIsoDate(day);
+          const dateClasses = getDateClasses(events, key, classes);
           const className = [
             day.getMonth() !== month.getMonth() && 'outside',
             key === today && 'today',
             key === selected && 'chosen',
-            eventDates.has(key) && 'dot',
+            dateClasses.length > 0 && 'dot',
           ]
             .filter(Boolean)
             .join(' ');
@@ -129,22 +133,26 @@ export function CalendarGrid({
               aria-label={dayFormatter.format(day)}
               aria-pressed={key === selected}
               aria-current={key === today ? 'date' : undefined}
-              aria-description={eventDates.has(key) ? 'Has events' : undefined}
+              aria-description={
+                dateClasses.length > 0
+                  ? `${dateClasses.length} ${dateClasses.length === 1 ? 'class' : 'classes'}: ${dateClasses.map((course) => course.name || 'Unassigned').join(', ')}`
+                  : undefined
+              }
               tabIndex={key === tabStop ? 0 : -1}
               disabled={disabled || !validDate(key)}
               onClick={() => onSelect(key)}
               onKeyDown={(event) => navigateDay(event, day)}
             >
               {day.getDate()}
+              <MonthClassMarkers classes={dateClasses} />
             </button>
           );
         })}
       </div>
       <p className="calendar-note">
-        <span className="legend-dot" aria-hidden="true" />
         <span>
           {eventCount
-            ? `${eventCount} event${eventCount === 1 ? '' : 's'} this month · Dots mark event dates`
+            ? `${eventCount} event${eventCount === 1 ? '' : 's'} this month · Colors mark classes`
             : 'No events this month'}
         </span>
       </p>

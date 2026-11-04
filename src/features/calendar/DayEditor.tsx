@@ -18,6 +18,10 @@ interface DayEditorProps {
   isSaving: boolean;
   onSave: (draft: EventDraft, id?: string) => Promise<void>;
   onDelete: (event: CalendarEvent) => Promise<void>;
+  panelId: string;
+  /** Collapsing the create sheet gives the day's event list the full panel. */
+  createOpen: boolean;
+  onCreateOpenChange: (open: boolean) => void;
 }
 
 /** Editor state can reset independently from the selected calendar day. */
@@ -28,8 +32,12 @@ export function DayEditor({
   isSaving,
   onSave,
   onDelete,
+  panelId,
+  createOpen,
+  onCreateOpenChange,
 }: DayEditorProps) {
   const headingId = useId();
+  const sheetId = useId();
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(
     initialEditingEvent,
   );
@@ -56,10 +64,13 @@ export function DayEditor({
     setEditingEvent(event);
     setFormSession((value) => value + 1);
     setActionError(null);
+    onCreateOpenChange(true);
   }
 
+  const sheetLabel = editingEvent ? 'Edit event' : 'Add an event';
+
   return (
-    <aside className="day-editor" aria-labelledby={headingId}>
+    <aside className="day-editor" id={panelId} aria-labelledby={headingId}>
       <h2 id={headingId}>
         {selectedDayFormatter.format(fromIsoDate(selectedDate))}
       </h2>
@@ -74,14 +85,34 @@ export function DayEditor({
           {actionError}
         </p>
       )}
-      <EventForm
-        key={formSession}
-        selectedDate={selectedDate}
-        event={editingEvent}
-        isSaving={isSaving}
-        onSave={onSave}
-        onCancel={resetForm}
-      />
+      <div className="create-sheet" data-open={createOpen}>
+        <button
+          type="button"
+          className="create-sheet-tab"
+          aria-controls={sheetId}
+          aria-expanded={createOpen}
+          aria-label={`${createOpen ? 'Hide' : 'Show'} ${sheetLabel.toLowerCase()} form`}
+          title={createOpen ? 'Slide down to see more events' : sheetLabel}
+          onClick={() => onCreateOpenChange(!createOpen)}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="m5 8 5 5 5-5" />
+          </svg>
+          {!createOpen && <span>{sheetLabel}</span>}
+        </button>
+        <div className="create-sheet-body" id={sheetId} inert={!createOpen}>
+          <div className="create-sheet-inner">
+            <EventForm
+              key={formSession}
+              selectedDate={selectedDate}
+              event={editingEvent}
+              isSaving={isSaving}
+              onSave={onSave}
+              onCancel={resetForm}
+            />
+          </div>
+        </div>
+      </div>
     </aside>
   );
 }
