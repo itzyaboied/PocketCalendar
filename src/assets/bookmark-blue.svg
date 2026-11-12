@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Pocket Calendar — Blue Bookmark</title>
+  <desc id="desc">A blue and white bookmark-shaped calendar with navy binding rings and four date cells.</desc>
+  <path d="M43 16H85C97 16 104 23 104 35V113C104 118 101 120 97 117L64 98L31 117C27 120 24 118 24 113V35C24 23 31 16 43 16Z" fill="#284CC2"/>
+  <path d="M47 9V29M81 9V29" stroke="#172744" stroke-width="9" stroke-linecap="round"/>
+  <rect x="36" y="40" width="56" height="47" rx="7" fill="#FFFFFF"/>
+  <rect x="46" y="49" width="12" height="12" rx="2" fill="#284CC2"/>
+  <rect x="70" y="49" width="12" height="12" rx="2" fill="#284CC2"/>
+  <rect x="46" y="68" width="12" height="10" rx="2" fill="#CBD8FF"/>
+  <rect x="70" y="68" width="12" height="10" rx="2" fill="#284CC2"/>
+</svg>

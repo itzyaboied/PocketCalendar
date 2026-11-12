@@ -5,6 +5,7 @@
 @import './classes.css';
 @import './event-menu.css';
 @import './class-dialogs.css';
+@import './theme.css';
 
 * {
   box-sizing: border-box;
@@ -105,12 +106,11 @@ h3 {
   align-items: center;
 }
 .brand-icon {
+  display: block;
+  flex-shrink: 0;
   width: 34px;
   height: 34px;
-  padding: 7px;
-  border-radius: 9px;
-  color: var(--paper);
-  background: var(--blue);
+  object-fit: contain;
 }
 .brand-subtitle {
   font-size: 12px;
