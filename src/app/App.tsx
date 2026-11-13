@@ -8,7 +8,9 @@ import { CalendarView } from '../features/calendar/CalendarView';
 import { ImportView } from '../features/import/ImportView';
 import { BackupView } from '../features/backup/BackupView';
 import { ClassesView } from '../features/classes/ClassesView';
+import type { ThemeId } from '../domain/themes';
 import { useEvents } from '../hooks/useEvents';
+import { useTheme } from '../hooks/useTheme';
 import { errorMessage } from '../services/errors';
 import { AppHeader } from './AppHeader';
 import { AppNavigation } from './AppNavigation';
@@ -18,6 +20,7 @@ import type { Notice } from './StatusBar';
 
 export function App() {
   const calendar = useEvents();
+  const { theme, changeTheme } = useTheme();
   const [view, setView] = useState<AppView>('calendar');
   const [todayRequest, setTodayRequest] = useState(0);
   const [focusRequest, setFocusRequest] = useState<{
@@ -29,6 +32,14 @@ export function App() {
 
   function notify(text: string, tone: 'success' | 'error' | 'info' = 'info') {
     setNotice({ text, tone });
+  }
+
+  async function selectTheme(next: ThemeId) {
+    try {
+      await changeTheme(next);
+    } catch (error) {
+      notify(`Could not change theme: ${errorMessage(error)}`, 'error');
+    }
   }
 
   function navigate(next: AppView) {
@@ -130,6 +141,8 @@ export function App() {
         disabled={
           calendar.isLoading || calendar.isSaving || !!calendar.loadError
         }
+        theme={theme}
+        onThemeChange={(next) => void selectTheme(next)}
       />
       <AppNavigation view={view} onNavigate={navigate} />
       {calendar.isLoading ? (

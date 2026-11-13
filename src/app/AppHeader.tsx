@@ -1,29 +1,46 @@
+import type { ThemeId } from '../domain/themes';
+import bookmarkLogo from '../assets/bookmark-blue.svg';
+import { ThemePicker } from '../features/theme/ThemePicker';
+
 interface AppHeaderProps {
   onToday: () => void;
   disabled: boolean;
+  theme: ThemeId;
+  onThemeChange: (theme: ThemeId) => void;
 }
 
-export function AppHeader({ onToday, disabled }: AppHeaderProps) {
+export function AppHeader({
+  onToday,
+  disabled,
+  theme,
+  onThemeChange,
+}: AppHeaderProps) {
   return (
     <header className="app-header">
       <div className="identity">
-        <svg className="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="5" width="18" height="16" rx="2" />
-          <path d="M7 3v4M17 3v4M3 11h18M8 15h2M14 15h2" />
-        </svg>
+        <img
+          className="brand-icon"
+          src={bookmarkLogo}
+          width={34}
+          height={34}
+          alt=""
+        />
         <div>
           <h1>Pocket Calendar</h1>
           <p className="brand-subtitle">Your semester, at a glance.</p>
         </div>
       </div>
-      <button
-        type="button"
-        className="today-button"
-        onClick={onToday}
-        disabled={disabled}
-      >
-        Today
-      </button>
+      <div className="header-actions">
+        <ThemePicker theme={theme} onChange={onThemeChange} />
+        <button
+          type="button"
+          className="today-button"
+          onClick={onToday}
+          disabled={disabled}
+        >
+          Today
+        </button>
+      </div>
     </header>
   );
 }
