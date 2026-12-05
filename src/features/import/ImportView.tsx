@@ -11,9 +11,15 @@ import type {
   DateOrder,
   EventDraft,
 } from '../../domain/types';
+import {
+  clearImportSession,
+  readImportSession,
+  saveImportSession,
+} from '../../services/popup-session';
 import { readSyllabusFile } from '../../services/syllabus-file';
 import { CandidateReview } from './CandidateReview';
 import type { ReviewCandidate } from './CandidateReview';
+import { useLabels } from '../../hooks/useLabels';
 
 interface ImportViewProps {
   classes: readonly ClassDefinition[];
@@ -26,6 +32,9 @@ interface ImportViewProps {
 }
 
 const MAX_TEXT_LENGTH = 1_500_000;
+/** Small drafts save at once; a huge pasted syllabus waits for a typing pause. */
+const LARGE_TEXT = 200_000;
+const SAVE_DELAY = 150;
 
 export function ImportView({
   classes,
@@ -33,21 +42,34 @@ export function ImportView({
   onImport,
   onNotify,
 }: ImportViewProps) {
+  const labels = useLabels();
   const fieldId = useId();
-  const [course, setCourse] = useState('');
+  // Unfinished work from before the popup last closed, read once on open.
+  const [saved] = useState(readImportSession);
+  const [defaultYear] = useState(() => String(new Date().getFullYear()));
+  const [course, setCourse] = useState(saved?.course ?? '');
   const [courseError, setCourseError] = useState<string | null>(null);
   const [colorChoice, setColorChoice] = useState<{
     classKey: string;
     color: string;
-  } | null>(null);
-  const [year, setYear] = useState(String(new Date().getFullYear()));
-  const [order, setOrder] = useState<DateOrder>('mdy');
-  const [text, setText] = useState('');
-  const [candidates, setCandidates] = useState<ReviewCandidate[]>([]);
+  } | null>(saved?.colorChoice ?? null);
+  const [year, setYear] = useState(saved?.year ?? defaultYear);
+  const [order, setOrder] = useState<DateOrder>(saved?.order ?? 'mdy');
+  const [text, setText] = useState(saved?.text ?? '');
+  const [candidates, setCandidates] = useState<ReviewCandidate[]>(
+    saved?.candidates ?? [],
+  );
   const [isReading, setIsReading] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [scanVersion, setScanVersion] = useState(0);
   const readGeneration = useRef(0);
+  // What the page held right after a successful import: finished, not a draft.
+  const imported = useRef<{
+    course: string;
+    year: string;
+    order: DateOrder;
+    text: string;
+  } | null>(null);
   const courseInput = useRef<HTMLInputElement>(null);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   const selectedCount = candidates.filter(
@@ -68,6 +90,52 @@ export function ImportView({
       readGeneration.current += 1;
     };
   }, []);
+
+  useEffect(() => {
+    function persist() {
+      const done = imported.current;
+      const finished =
+        done !== null &&
+        done.course === course &&
+        done.year === year &&
+        done.order === order &&
+        done.text === text &&
+        candidates.length === 0 &&
+        colorChoice === null;
+      if (!finished) imported.current = null;
+      const untouched =
+        !course &&
+        !text &&
+        candidates.length === 0 &&
+        colorChoice === null &&
+        year === defaultYear &&
+        order === 'mdy';
+      if (finished || untouched) clearImportSession();
+      else
+        saveImportSession({
+          course,
+          colorChoice,
+          year,
+          order,
+          text,
+          candidates,
+        });
+    }
+    if (text.length < LARGE_TEXT) {
+      persist();
+      return;
+    }
+    const timer = window.setTimeout(persist, SAVE_DELAY);
+    function flush() {
+      window.clearTimeout(timer);
+      persist();
+    }
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pagehide', flush);
+    };
+  }, [course, colorChoice, year, order, text, candidates, defaultYear]);
 
   useEffect(() => {
     if (scanVersion > 0)
@@ -191,6 +259,7 @@ export function ImportView({
         })),
         definition,
       );
+      imported.current = { course, year, order, text };
       setColorChoice(null);
       clearReview();
     } catch (error) {
@@ -213,7 +282,7 @@ export function ImportView({
           findDates();
         }}
       >
-        <h2>Import syllabus dates</h2>
+        <h2>{labels.importHeading}</h2>
         <p className="intro">
           Upload a text-based PDF or TXT file, or paste the schedule below.
           Everything is processed on this device. No AI, account, or uploads to
@@ -222,7 +291,7 @@ export function ImportView({
         <div className="pair import-settings">
           <div className="import-class-name">
             <div className="import-class-label">
-              <label htmlFor={`${fieldId}-course`}>Class name</label>
+              <label htmlFor={`${fieldId}-course`}>{labels.className}</label>
               <span aria-hidden="true">(required)</span>
             </div>
             <input
@@ -271,7 +340,7 @@ export function ImportView({
             )}
           </div>
           <label className="import-class-color" htmlFor={`${fieldId}-color`}>
-            Class color
+            {labels.classColor}
             <input
               id={`${fieldId}-color`}
               name="classColor"

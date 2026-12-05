@@ -3,6 +3,7 @@ import type { MouseEvent as ReactMouseEvent } from 'react';
 import { groupClasses } from '../../domain/classes';
 import type { ClassGroup } from '../../domain/classes';
 import { addDays, fromIsoDate, toIsoDate } from '../../domain/dates';
+import { repeatLabel } from '../../domain/recurrence';
 import type {
   CalendarEvent,
   ClassDefinition,
@@ -17,6 +18,7 @@ import {
 } from './ClassActionDialogs';
 import { EventContextMenu } from './EventContextMenu';
 import type { ClassEventAction } from './EventContextMenu';
+import { useLabels } from '../../hooks/useLabels';
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
   month: 'short',
@@ -66,6 +68,8 @@ function eventDetails(event: CalendarEvent): string {
     longDateFormatter.format(fromIsoDate(event.date)),
     event.time || 'All day',
     event.course,
+    repeatLabel(event),
+    event.details,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -234,7 +238,14 @@ function ClassSection({
               </time>
               <div>
                 <strong>{event.title}</strong>
-                <span>{event.time || 'All day'}</span>
+                <span>
+                  {[event.time || 'All day', repeatLabel(event)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+                {event.details && (
+                  <span className="class-event-note">{event.details}</span>
+                )}
               </div>
               <div className="class-event-actions">
                 <button
@@ -278,6 +289,7 @@ export function ClassesView({
   onDuplicate,
   onShowInCalendar,
 }: ClassesViewProps) {
+  const labels = useLabels();
   const groups = groupClasses(events, classes);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [dialog, setDialog] = useState<DialogState | null>(null);
@@ -361,7 +373,7 @@ export function ClassesView({
 
   return (
     <div className="classes-view">
-      <h2>Your classes</h2>
+      <h2>{labels.classesHeading}</h2>
       <p className="intro">
         Events grouped by class. Choose a color, then save it to update that
         class’s month-view dots. Right-click an event for quick actions.

@@ -1,4 +1,5 @@
 import { addDays } from './dates';
+import { occursOn } from './recurrence';
 import type { CalendarEvent } from './types';
 
 export type CalendarMode = 'day' | 'week' | 'month' | 'year';
@@ -81,7 +82,7 @@ export function eventsForDate(
   date: string,
 ): CalendarEvent[] {
   return events
-    .filter((event) => event.date === date)
+    .filter((event) => occursOn(event, date))
     .sort(
       (left, right) =>
         left.time.localeCompare(right.time) ||

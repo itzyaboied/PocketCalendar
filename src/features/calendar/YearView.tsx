@@ -1,4 +1,5 @@
 import { fromIsoDate } from '../../domain/dates';
+import { countEventsInMonth } from '../../domain/recurrence';
 import type { CalendarEvent } from '../../domain/types';
 
 const monthFormatter = new Intl.DateTimeFormat(undefined, { month: 'long' });
@@ -29,10 +30,7 @@ export function YearView({
       {Array.from({ length: 12 }, (_, month) => {
         const monthDate = new Date(year, month, 1, 12);
         const name = monthFormatter.format(monthDate);
-        const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
-        const count = events.filter((event) =>
-          event.date.startsWith(monthKey),
-        ).length;
+        const count = countEventsInMonth(events, year, month);
         const isCurrent =
           todayDate.getFullYear() === year && todayDate.getMonth() === month;
         const isSelected =

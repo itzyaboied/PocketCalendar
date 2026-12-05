@@ -1,3 +1,4 @@
+import { occursOn } from './recurrence';
 import type { CalendarEvent, ClassDefinition } from './types';
 
 export const CLASS_COLORS = [
@@ -176,7 +177,7 @@ export function getDateClasses(
   );
   const markers = new Map<string, ClassDefinition>();
   for (const event of events) {
-    if (event.date !== date) continue;
+    if (!occursOn(event, date)) continue;
     const key = normalizeClassName(event.course);
     if (markers.has(key)) continue;
     markers.set(

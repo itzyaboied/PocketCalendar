@@ -1,3 +1,4 @@
+import { repeatLabel } from '../../domain/recurrence';
 import type { CalendarEvent } from '../../domain/types';
 
 interface EventListProps {
@@ -25,10 +26,11 @@ export function EventList({
           <article className="event" key={event.id}>
             <strong>{event.title}</strong>
             <small>
-              {[event.time || 'All day', event.course]
+              {[event.time || 'All day', event.course, repeatLabel(event)]
                 .filter(Boolean)
                 .join(' · ')}
             </small>
+            {event.details && <p className="event-details">{event.details}</p>}
             <div className="event-actions">
               <button
                 type="button"

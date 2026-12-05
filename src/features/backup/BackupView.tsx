@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react';
 import { parseCalendarBackup } from '../../domain/backup';
 import type { CalendarEvent, ClassDefinition } from '../../domain/types';
 import { downloadBackup } from '../../services/download';
+import { useLabels } from '../../hooks/useLabels';
 
 interface BackupViewProps {
   events: readonly CalendarEvent[];
@@ -24,6 +25,7 @@ export function BackupView({
   onRestore,
   onNotify,
 }: BackupViewProps) {
+  const labels = useLabels();
   const fieldId = useId();
   const [isRestoring, setIsRestoring] = useState(false);
   const restoreGeneration = useRef(0);
@@ -78,7 +80,7 @@ export function BackupView({
 
   return (
     <>
-      <h2>Back up your calendar</h2>
+      <h2>{labels.backupHeading}</h2>
       <p className="intro">
         Events are saved in this Chrome profile. Export a backup before removing
         the extension or moving to another computer.

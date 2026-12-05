@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { eventsForDate, getWeekDays } from '../../domain/calendar-view';
 import { toIsoDate, validDate } from '../../domain/dates';
+import { repeatLabel } from '../../domain/recurrence';
 import type { CalendarEvent } from '../../domain/types';
 
 const fullDayFormatter = new Intl.DateTimeFormat(undefined, {
@@ -25,23 +26,26 @@ interface AgendaViewProps {
   events: readonly CalendarEvent[];
   disabled: boolean;
   onSelect: (date: string) => void;
-  onEdit: (event: CalendarEvent) => void;
+  /** `date` is the day the event was opened from, which a repeat may differ from. */
+  onEdit: (event: CalendarEvent, date: string) => void;
 }
 
 interface AgendaEventsProps {
   events: readonly CalendarEvent[];
+  /** The day being shown; a repeating event's own date is its first day. */
+  date: string;
   disabled: boolean;
-  onEdit: (event: CalendarEvent) => void;
+  onEdit: (event: CalendarEvent, date: string) => void;
 }
 
-function AgendaEvents({ events, disabled, onEdit }: AgendaEventsProps) {
+function AgendaEvents({ events, date, disabled, onEdit }: AgendaEventsProps) {
   return (
     <ul className="agenda-events">
       {events.map((event) => (
         <li className="agenda-event" data-event-id={event.id} key={event.id}>
           <div className="agenda-event-time">
             {event.time ? (
-              <time dateTime={`${event.date}T${event.time}`}>
+              <time dateTime={`${date}T${event.time}`}>
                 {timeFormatter.format(new Date(`1970-01-01T${event.time}:00Z`))}
               </time>
             ) : (
@@ -50,14 +54,21 @@ function AgendaEvents({ events, disabled, onEdit }: AgendaEventsProps) {
           </div>
           <div className="agenda-event-details">
             <strong>{event.title}</strong>
-            {event.course && <span>{event.course}</span>}
+            {(event.course || event.repeat) && (
+              <span>
+                {[event.course, repeatLabel(event)].filter(Boolean).join(' · ')}
+              </span>
+            )}
+            {event.details && (
+              <span className="agenda-event-note">{event.details}</span>
+            )}
           </div>
           <button
             className="agenda-edit"
             type="button"
             aria-label={`Edit ${event.title}`}
             disabled={disabled}
-            onClick={() => onEdit(event)}
+            onClick={() => onEdit(event, date)}
           >
             Edit
           </button>
@@ -135,6 +146,7 @@ export function AgendaView({
             ) : mode === 'week' ? (
               <AgendaEvents
                 events={dayEvents}
+                date={iso}
                 disabled={disabled}
                 onEdit={onEdit}
               />
@@ -148,6 +160,7 @@ export function AgendaView({
                     <h3 id={`${id}-all-day`}>All day</h3>
                     <AgendaEvents
                       events={allDay}
+                      date={iso}
                       disabled={disabled}
                       onEdit={onEdit}
                     />
@@ -161,6 +174,7 @@ export function AgendaView({
                     <h3 id={`${id}-schedule`}>Schedule</h3>
                     <AgendaEvents
                       events={timed}
+                      date={iso}
                       disabled={disabled}
                       onEdit={onEdit}
                     />

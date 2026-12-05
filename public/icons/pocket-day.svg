@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">Pocket Calendar — Pocket Day</title>
-  <desc id="desc">A small calendar tucked into a cobalt blue pocket.</desc>
+  <desc id="desc">A small calendar tucked into a cobalt blue pocket, centered within a 96 by 96 safe area on a transparent 128 by 128 canvas.</desc>
+  <g transform="translate(11.599147121535 11.087420042644) scale(0.818763326226)">
   <rect x="31" y="17" width="66" height="78" rx="11" fill="#EDF2FC" stroke="#284CC2" stroke-width="6"/>
   <path d="M32 39H96M47 10V26M81 10V26" stroke="#284CC2" stroke-width="8" stroke-linecap="round"/>
   <rect x="43" y="49" width="14" height="14" rx="3" fill="#284CC2"/>
   <rect x="71" y="49" width="14" height="14" rx="3" fill="#9AAEE7"/>
   <path d="M12 62C12 58 15 56 19 58L64 78L109 58C113 56 116 58 116 62V84C116 97 110 105 98 110L73 121C67 124 61 124 55 121L30 110C18 105 12 97 12 84V62Z" fill="#284CC2"/>
   <path d="M47 99L59 104C62 105.5 66 105.5 69 104L81 99" stroke="#EDF2FC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
 </svg>

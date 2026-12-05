@@ -217,7 +217,11 @@
 /* Create sheet: a paper page under the tinted panel, with an attached tab. */
 .create-sheet {
   position: relative;
-  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  /* The form may shrink and scroll so the day's events never vanish. */
+  flex: 0 1 auto;
+  min-height: 0;
   margin: 34px calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
   padding: 0 var(--space-4);
   background: var(--paper);
@@ -263,18 +267,85 @@
 .create-sheet[data-open='false'] .create-sheet-body {
   grid-template-rows: 0fr;
 }
+.create-sheet-body {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
 .create-sheet-inner {
   min-height: 0;
   overflow: hidden;
 }
+/* The tab names the form, so its own heading is only for screen readers.
+   The details box is labelled by its placeholder here to save a row. */
+.create-sheet .event-form > h3,
+.create-sheet .details-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Save stays in reach while the fields scroll behind it. */
+.create-sheet .event-form-actions {
+  position: sticky;
+  bottom: 0;
+  margin: 2px calc(-1 * var(--space-4)) 0;
+  padding: 8px var(--space-4) var(--space-3);
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.create-sheet .event-form label {
+  margin-bottom: 5px;
+}
+.event-form select {
+  padding-inline: 6px;
+}
+/* One line until the user types more, then it grows up to a few lines. */
+.event-form textarea {
+  field-sizing: content;
+  min-height: 0;
+  max-height: 6lh;
+  resize: none;
+}
+.class-edit-dialog .event-form textarea {
+  min-height: 3lh;
+}
+.event-details,
+.agenda-event-note,
+.class-event-note {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.event-details {
+  margin: 3px 0 0;
+}
+.agenda-event-note,
+.class-event-note {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
 .create-sheet .event-form {
   border-top: 0;
   margin-top: 0;
-  padding: 10px 0 var(--space-4);
+  padding: 8px 0 0;
+}
+.create-sheet .event-form textarea {
+  margin-top: 0;
 }
 .day-events {
-  flex: 1 1 auto;
-  min-height: 40px;
+  /* Takes only the space the form leaves, but never less than one event. */
+  flex: 1 1 0;
+  min-height: 44px;
   overflow: auto;
 }
 .empty {

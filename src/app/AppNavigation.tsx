@@ -1,10 +1,15 @@
-export type AppView = 'calendar' | 'import' | 'backup' | 'classes';
+import type { LabelKey } from '../domain/labels';
+import { useLabels } from '../hooks/useLabels';
+import type { AppView } from './views';
 
-const VIEWS: { id: AppView; label: string }[] = [
-  { id: 'calendar', label: 'Calendar' },
-  { id: 'import', label: 'Import syllabus' },
-  { id: 'backup', label: 'Backup' },
-  { id: 'classes', label: 'Classes' },
+export type { AppView };
+
+/** Settings is reached from the header, so it has no tab. */
+const TABS: { id: Exclude<AppView, 'settings'>; label: LabelKey }[] = [
+  { id: 'calendar', label: 'tabCalendar' },
+  { id: 'import', label: 'tabImport' },
+  { id: 'backup', label: 'tabBackup' },
+  { id: 'classes', label: 'tabClasses' },
 ];
 
 interface AppNavigationProps {
@@ -13,9 +18,10 @@ interface AppNavigationProps {
 }
 
 export function AppNavigation({ view, onNavigate }: AppNavigationProps) {
+  const labels = useLabels();
   return (
     <nav className="app-navigation" aria-label="Main navigation">
-      {VIEWS.map(({ id, label }) => (
+      {TABS.map(({ id, label }) => (
         <button
           key={id}
           type="button"
@@ -23,7 +29,7 @@ export function AppNavigation({ view, onNavigate }: AppNavigationProps) {
           aria-current={view === id ? 'page' : undefined}
           onClick={() => onNavigate(id)}
         >
-          {label}
+          {labels[label]}
         </button>
       ))}
     </nav>

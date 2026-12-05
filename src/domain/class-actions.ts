@@ -157,9 +157,14 @@ export function moveEventDate(
   id: string,
   date: string,
 ): ClassActionResult<void> {
-  findEvent(state.events, id);
+  const moved = findEvent(state.events, id);
   if (!validDate(date))
     throw new Error('Choose a valid date between 1900 and 2200.');
+  if (moved.repeat?.until !== undefined && date > moved.repeat.until) {
+    throw new Error(
+      'This event stops repeating before that date. Edit the event to change when it ends.',
+    );
+  }
   return {
     events: state.events.map((event) =>
       event.id === id ? { ...event, date } : event,

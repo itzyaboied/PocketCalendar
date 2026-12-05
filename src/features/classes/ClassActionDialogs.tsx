@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import {
   defaultClassColor,
@@ -8,8 +8,10 @@ import {
 import type { ClassGroup } from '../../domain/classes';
 import { validDate } from '../../domain/dates';
 import type { CalendarEvent, EventDraft } from '../../domain/types';
+import { useDialogAction } from '../../hooks/useDialogAction';
 import { errorMessage } from '../../services/errors';
 import { EventForm } from '../calendar/EventForm';
+import { useLabels } from '../../hooks/useLabels';
 
 interface ModalShellProps {
   title: string;
@@ -20,7 +22,7 @@ interface ModalShellProps {
   children: (close: () => void) => ReactNode;
 }
 
-function ModalShell({
+export function ModalShell({
   title,
   description,
   busy,
@@ -68,35 +70,6 @@ function ModalShell({
       </p>
     </dialog>
   );
-}
-
-function useDialogAction(isSaving: boolean) {
-  const writing = useRef(false);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function run(action: () => Promise<void>, close: () => void) {
-    if (isSaving || writing.current) return;
-    writing.current = true;
-    setPending(true);
-    setError(null);
-    try {
-      await action();
-      close();
-    } catch (cause) {
-      setError(errorMessage(cause));
-    } finally {
-      writing.current = false;
-      setPending(false);
-    }
-  }
-
-  return {
-    busy: isSaving || pending,
-    error,
-    clearError: () => setError(null),
-    run,
-  };
 }
 
 interface EventEditDialogProps {
@@ -159,6 +132,7 @@ export function ChangeClassDialog({
   onConfirm,
   onClose,
 }: ChangeClassDialogProps) {
+  const labels = useLabels();
   const id = useId();
   const currentKey = normalizeClassName(event.course);
   const [destination, setDestination] = useState(
@@ -201,7 +175,7 @@ export function ChangeClassDialog({
 
   return (
     <ModalShell
-      title="Change class"
+      title={labels.changeClass}
       description={event.title}
       busy={action.busy}
       onClose={onClose}
