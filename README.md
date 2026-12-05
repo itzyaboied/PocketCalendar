@@ -1,108 +1,129 @@
 # Pocket Calendar
 
-A Chrome Manifest V3 extension. Click its pinned toolbar icon to open a calendar over the current page, without opening another tab or application.
+Pocket Calendar is a Chrome extension (Manifest V3) that opens a calendar from the browser toolbar, over the current page, without a separate tab or application. It also turns the dates in a class syllabus into calendar events, which the user reviews before saving. All data stays in the local Chrome profile: the extension has no account, server, analytics or AI service, and it requests only the `storage` permission.
 
-## Install
+Current version: 2.1.0. Chrome 125 or newer is required.
 
-For an existing installation, run `npm run build` and click **Reload** on `chrome://extensions`. Keep the original **PocketCalendar** folder selected: the build generates a compatibility manifest there so the extension ID and existing events stay intact. Do not remove the extension to update it.
+## Installation
 
-For a new installation:
+A Chrome Web Store listing is in preparation. Until then, the extension is installed unpacked:
 
-1. Run `npm ci` and `npm run build` with Node.js 24 or newer, or extract the supplied production ZIP into a permanent folder.
-2. In Chrome, enter chrome://extensions in the address bar.
-3. Enable Developer mode in the upper-right corner.
-4. Click **Load unpacked** and choose **PocketCalendar/dist**, or the extracted production ZIP folder containing manifest.json.
-5. Open Chrome's puzzle-piece Extensions menu and pin Pocket Calendar.
-6. Click the calendar icon.
+1. `npm ci` and `npm run build` (Node.js 24 or newer) produce the installable extension in `dist/`. A production ZIP extracted to a permanent folder works the same way.
+2. Developer mode is enabled at `chrome://extensions`.
+3. **Load unpacked** is pointed at `PocketCalendar/dist`, or at the extracted folder that contains `manifest.json`.
+4. Pocket Calendar is pinned from Chrome's Extensions (puzzle-piece) menu.
 
-This is a locally installable extension, not a Chrome Web Store listing. Chrome 125 or newer is required. Keep the installed folder in the same location; unpacked extension IDs depend on their folder path. If moving to a new folder or computer, export a backup first and restore it in the new installation.
+An unpacked extension's ID depends on its folder path, and its saved events are tied to that ID. Updating an existing installation therefore means rebuilding and clicking **Reload** on `chrome://extensions` without removing the extension or moving the folder. The build also writes a compatibility `manifest.json` and `popup.html` to the project root, so installations made from the original **PocketCalendar** folder keep their ID and events. Moving to a new folder or computer requires a backup from the old installation and a restore in the new one.
 
-## Calendar
+## Features
 
-Browse months, click any day, and add a title, optional time, and class/category. Use Edit or Delete next to an event. Undo is available immediately after deletion. Events save in this Chrome profile's local extension storage.
+### Calendar
 
-Every event can have optional **details** (up to 2,000 characters), shown under the event in the day panel, the Day and Week views, and the Classes tab. An event can also **repeat**: every day, week, 2 weeks, month, or year, optionally until an end date. A repeating event is saved once and appears on every date it reaches, with a dot on each of those days and a place in the month and year counts. Monthly and yearly repeats on a day a month lacks (the 31st, or February 29) use that month's last day. Editing or deleting a repeating event changes the whole series; one occurrence cannot be changed on its own yet. Events may overlap freely: any number can share a date and time.
+Events have a title, a date, an optional time, an optional class or category, and optional details of up to 2,000 characters. Each event in the day panel can be edited or deleted, and a deletion can be undone from the status bar immediately afterward. Any number of events can share a date and time.
 
-**Change theme**, at the top of every page, recolors the calendar with one of six built-in themes. Choose **Create custom theme…** in the same menu to make your own: give it a name and pick an accent color and a background color. The rest of the palette (text, borders, panels) is worked out from those two colors, and the accent is shifted slightly if needed so text and buttons stay readable; a dark background switches to light text automatically. The calendar previews your colors while you choose. Your themes appear under **Your themes** in the menu; the pencil beside one reopens it to edit or delete. Up to 12 custom themes are kept on this device. They are not part of the JSON backup.
+The calendar has Day, Week, Month and Year views:
 
-**Settings** (the gear at the far right of the header) renames the extension's titles so it fits more than school: the tagline, the four page names, the Import, Backup and Classes headings, the import name and color fields, the event form's class field, and the Change class action. **Start from** fills every field with the School (original), Work, or Personal wording; nothing changes until you choose **Save names**. A blank field uses its original name, and the arrow beside a field restores it. Names are limited to 20 characters for page names, 30 for fields and actions, 40 for headings, and 60 for the tagline. Hidden characters such as zero-width spaces and right-to-left overrides are removed, and names are always shown as plain text. The gear closes Settings back to the page you were on. Only titles are renamed: longer help text and messages keep the original wording.
+- **Day** separates all-day events from a timed schedule.
+- **Week** groups events by date, starting on Sunday.
+- **Month** marks each date with one colored dot per class that has an event on it.
+- **Year** shows all twelve months with event counts; selecting a month opens it.
 
-Chrome closes the popup whenever you click away. Pocket Calendar reopens on the page you were on (and the same Day/Week/Month/Year view), with a half-written or half-edited event still in the form on its day. An unfinished syllabus import also comes back: class name, color, year, date order, the syllabus text, and the matches you were reviewing with your edits. A draft is forgotten once you save it, cancel it, or pick another day; an import is forgotten once its events are added. This unfinished work is kept only on this device.
+The arrows beside the heading move by the active period, and **Today** returns to the current date without changing the view. In the month grid, the arrow keys move the selected day, Home and End jump to the start and end of its week, and Page Up and Page Down move by month (by year with Shift).
 
-The day panel on the right slides like a drawer: drag its left edge (or swipe on the panel) to the right to close it, and drag the edge strip left to open it again. Clicking the edge strip, or pressing the Left/Right arrow keys while it is focused, also works. Inside the panel, the tab on top of the create form slides the form down so the day's events fill the panel; its arrow flips up, so click it again to bring the form back. Unsaved form text is kept, and both choices are remembered on this device.
+### Repeating events
 
-Use **Day**, **Week**, **Month**, and **Year** beside the calendar heading to change views. Day separates all-day events from a chronological schedule; Week groups events under their dates, starting on Sunday. Both show times and class/category labels, with Edit opening the selected event in the day editor. Year shows all 12 months with event counts; click a month to open its calendar. The arrows move by the active day, week, month, or year. Switching views preserves an unsaved editor draft; selecting a date or event replaces it. Today returns to the current date while keeping the active view.
+An event can repeat daily, weekly, every two weeks, monthly or yearly, optionally until an end date. A repeating event is stored once and appears on every date its rule reaches, including the month dots and the month and year counts. Monthly and yearly repeats that fall on a day a month lacks (the 31st, or February 29) use that month's last day. Editing or deleting a repeating event affects the whole series; changing a single occurrence is not yet supported.
 
-**Classes**, beside Backup, groups events by their class name and lets you save a custom color for each class. Matching names ignore capitalization and extra spaces. Existing events without a class remain in Unassigned events. Month view shows one colored dot per distinct class on a date; additional events in the same class do not add dots. Dots spread around the inside of the date cell, forming a colored halo at twelve classes. Day, Week, and Year do not show these markers. Class names are also included in date descriptions for screen readers.
+### Day panel
 
-Each class card has **Clear events** (deletes every event in the class but keeps the class and its color) and **Delete class** (deletes the class, its color, and all its events). Each event row has **Edit** and **Delete**. Right-click an event (or press Shift+F10 on its Edit button) for quick actions: Change class, Move to date, Postpone 1 week, Make all-day, Duplicate, Show in calendar, Copy details, Edit, and Delete. Changing an event's class keeps its title, date, and time. Deletions can be undone from the status bar right afterward.
+The selected day's events and the event form sit in a panel on the right that slides like a drawer. Dragging its edge strip, swiping on the panel, clicking the strip, or pressing the Left and Right arrow keys on the focused strip opens and closes it. A tab attached to the top of the event form slides the form down so the event list fills the panel; its arrow points up while the form is hidden. Both positions are remembered.
 
-The Chrome toolbar popup is anchored to the icon and closes on outside clicks; saved events persist. Unsaved form edits and import previews survive tab switches inside the popup, but end when the popup closes. Arrow keys move the selected day; Home/End move to the beginning/end of its week; Page Up/Down move by month (Shift moves by year). Chrome controls the popup's outer window and placement. The extension does not read or modify the page you're viewing.
+### Classes
 
-## Import a syllabus without AI
+The **Classes** page groups events by class name, ignoring capitalization and extra spaces; events without a class appear under **Unassigned events**. Each class has a saved color, used for its dots in the month view. A class card offers **Clear events**, which deletes the class's events but keeps the class and its color, and **Delete class**, which removes the class, its color and all of its events. Each event row has **Edit** and **Delete** buttons.
 
-If you meant **Canvas LMS**, download the syllabus PDF from your class. If you meant **Canva**, export the design as a PDF with selectable text. No direct account connection is needed.
+Right-clicking an event (or pressing Shift+F10 on its Edit button) opens quick actions: Change class, Move to date, Postpone 1 week, Make all-day, Duplicate, Show in calendar, Copy details, Edit and Delete. Changing an event's class keeps its title, date and time.
 
-1. Open Import syllabus.
-2. Enter a required class name, choose its color, and enter the year to use for dates without an explicit year. An existing class reuses its saved color.
-3. Choose month/day or day/month for numeric dates.
-4. Upload a PDF or TXT file, or paste the syllabus/schedule.
-5. Click Find dates. Scroll to see all results.
-6. Read the original source line, correct dates/titles, and uncheck unwanted matches.
-7. Click Add selected events. Exact title/date/time/class duplicates are skipped.
+### Syllabus import
 
-Examples: October 28, Oct. 28 2026, 28 October 2026, 10/28/2026, 2026-10-28. Two-digit numeric years mean 2000–2099. Imported events are all-day events; add times afterward with Edit.
+The import works by deterministic pattern matching on the device; no AI or OCR service is involved.
 
-This is deterministic pattern matching, not language understanding. It ignores paragraphs without explicit dates but cannot reliably decide whether a date is a deadline, a policy example, or a historical reference. Review is deliberate. It does not expand recurring classes, relative dates, date ranges such as Oct 1–5, or dates implied from a previous table row. Multiple dates on one line produce separate candidates with shared text. Tables, columns, PDF reading order, and unusual typography can mix event titles; review the source PDF too. For cross-year semesters, adjust dates without explicit years manually.
+1. A class name is required, along with its color, the year to assume for dates written without one, and whether numeric dates are month/day or day/month. An existing class keeps its saved color.
+2. The syllabus is supplied as a text-based PDF or TXT file (up to 20 MB and 150 pages), or pasted as text. Syllabi from Canvas LMS can be downloaded as PDFs; designs from Canva need to be exported as PDFs with selectable text.
+3. **Find dates** lists each match with the source line it came from. Dates and titles can be corrected and unwanted matches unchecked.
+4. **Add selected events** saves the remaining matches as all-day events. Exact duplicates (same title, date, time and class) are skipped.
 
-Text-only PDFs are supported, up to 20 MB and 150 pages. Image-only scans require OCR outside this version. No AI or OCR services are called.
+Recognized formats include `October 28`, `Oct. 28 2026`, `28 October 2026`, `10/28/2026` and `2026-10-28`. Two-digit years are read as 2000–2099.
+
+The matcher only finds explicit dates. It cannot tell a deadline from a policy example or a historical reference, and it does not expand recurring classes, relative dates, date ranges such as `Oct 1–5`, or dates implied by an earlier table row. Several dates on one line produce separate candidates that share the line's text. Tables, columns, PDF reading order and unusual typography can mix up titles, so the review step is a deliberate part of the workflow. Image-only scans need OCR outside the extension.
+
+### Themes
+
+**Change theme**, in the header, applies one of six built-in themes: Ocean, Forest, Plum, Rose, Sunset and the dark Midnight. **Create custom theme…** in the same menu builds a theme from a name, an accent color and a background color. The rest of the palette is derived from those two colors, and the accent is adjusted when needed so text and buttons stay readable; a dark background switches the text to light automatically. The calendar previews the colors while they are being chosen. Up to twelve custom themes are kept on the device, each editable or deletable from the pencil beside it. Custom themes are not included in backups.
+
+### Settings
+
+The gear at the far right of the header opens **Settings**, where the extension's school-oriented titles can be renamed: the tagline, the four page names, the Import, Backup and Classes headings, the import name and color fields, the event form's class field, and the Change class action. **Start from** fills every field with the School (original), Work or Personal wording, and nothing changes until **Save names** is pressed. A blank field falls back to its original name.
+
+Names are limited to 20 characters for page names, 30 for fields and actions, 40 for headings and 60 for the tagline. Hidden characters such as zero-width spaces and right-to-left overrides are removed, saved names are validated again when loaded, and names are always rendered as plain text. Only titles are renamed; longer help text and messages keep the original wording.
+
+### Unsaved work
+
+Chrome closes the popup whenever focus leaves it. Pocket Calendar reopens on the same page and calendar view, with any half-written or half-edited event restored on its day. An unfinished syllabus import is restored as well, including the class settings, the syllabus text and the reviewed matches. A draft is discarded once it is saved or cancelled or another day is selected; an import is discarded once its events are added.
 
 ## Privacy and backup
 
-Only the storage permission is requested. No host access, analytics, remote code, server, account, or API keys. PDF.js is bundled locally. The uploaded syllabus and pasted text are not saved; only the events you choose are stored. There is no Google Calendar synchronization or notification system in this version.
+The extension requests only the `storage` permission. It has no host access and cannot read or change the pages being viewed. It makes no network requests, loads no remote code, and bundles PDF.js locally. Events, class colors, the theme, custom themes and renamed titles are stored in the Chrome profile's extension storage. Unfinished drafts and imports are kept in the popup's local storage until they are completed or discarded. Uploaded files themselves are never stored. There is no calendar synchronization and no notification system.
 
-Backup downloads a JSON file containing events and customized class colors. Restore merges it, skips exact duplicate events, and keeps colors already chosen for existing classes. Older version 1 backups without class colors still work. Removing the extension or deleting the Chrome profile can remove stored events, so back up first.
+**Backup** downloads a JSON file of all events and class colors. **Restore** merges a backup into the existing calendar, skips exact duplicate events, and keeps colors already chosen for existing classes. Backups from earlier versions without class colors still restore. Removing the extension or the Chrome profile deletes its stored data, so a backup should be made first.
 
-## Implementation and checks
+The privacy policy is published at https://gist.github.com/itzyaboied/17e4616a2e819bcb0ad776e4c22a0397.
 
-React 19.3.1, strict TypeScript 6.0.3, Vite 8.3.5, and Mozilla PDF.js 6.5.438. Dependencies have exact versions and an included lockfile. TypeScript 6.0 is the newest release supported by the current TypeScript ESLint toolchain. PDF code loads only when reading a file. Its worker, CMaps, fonts, and license are packaged locally, with React runtime licenses in `dist/licenses`. No dependencies are fetched at runtime.
+## Development
+
+The extension is built with React 19, strict TypeScript, Vite and Mozilla PDF.js. Dependencies are pinned to exact versions with a lockfile. PDF code loads only when a file is read, and its worker, CMaps, fonts and license ship inside the package, along with React's licenses in `dist/licenses`. Nothing is fetched at runtime.
 
 ```sh
 npm ci
-npm run dev
-# Open http://127.0.0.1:5173/popup.html
-npm run check
+npm run dev            # preview at http://127.0.0.1:5173/popup.html
+npm run check          # lint, format check, unit tests, type check, build
 npx playwright install chromium
-npm run test:e2e
+npm run test:e2e       # browser tests against the production build
 ```
 
-Development uses a separate localStorage namespace; production uses Chrome extension storage. `npm run check` runs typed linting, formatting, unit/hook tests, strict type checking, and the production build. `npm run test:watch` supports development; `npm run format` formats source. Browser tests exercise the production build with isolated test data. On Windows, optional native tests use isolated Edge profiles and actual extension APIs, including opening the toolbar popup to verify its automatic sizing. To use installed Edge for all browser tests in PowerShell, set `$env:PLAYWRIGHT_CHANNEL='msedge'` before running `npm run test:e2e`. Native tests skip when Edge on Windows is unavailable. Toolbar anchoring and outside-click dismissal remain manual checks.
+The development preview stores data in a separate `localStorage` namespace; the installed extension uses Chrome extension storage. Browser tests run against the production build with isolated test data. On Windows, additional native tests load the built extension into isolated Edge profiles and exercise the real extension APIs, including the toolbar popup's automatic sizing; they are skipped when Edge is unavailable. Setting `PLAYWRIGHT_CHANNEL` to `msedge` or `chrome` runs all browser tests in that installed browser. Toolbar anchoring and outside-click dismissal are checked manually.
 
 ```text
 src/
-  app/                  Composition, navigation, status, error boundary
-  domain/               Pure date/parser/event/backup logic and shared types
-  features/calendar/    Grid, day editor, event form, and event list
+  app/                  App shell, header, navigation, status bar
+  domain/               Pure logic: dates, events, repeats, parsing, backups,
+                        classes, themes, renamable titles, shared types
+  features/calendar/    Month grid, Day/Week/Year views, day panel, event form
+  features/classes/     Classes page, right-click menu, action dialogs
   features/import/      Syllabus input and candidate review
-  features/backup/      Export and restore interface
-  hooks/                Persistent event-state orchestration
-  services/             Chrome storage, PDF/file, and download adapters
-  styles/               Shared tokens and feature styles
+  features/backup/      Backup and restore
+  features/theme/       Theme menu and custom theme editor
+  features/settings/    Settings page for renaming titles
+  hooks/                Event, theme, title and dialog state
+  services/             Chrome storage, PDF and file reading, downloads
+  styles/               Design tokens and feature styles
   test/                 Unit-test setup
 tests/                  Browser workflows and native extension checks
-public/                 Canonical extension manifest and icons
-dist/                   Generated, self-contained installable extension
+public/                 Source extension manifest and icons
+dist/                   Generated, installable extension
 ```
 
-Keep browser APIs out of `domain`, validate external input before writes, and keep mutations out of React render. Existing event IDs, the `events` storage key, and version 1 backups remain compatible. Invalid storage blocks writes and offers retry. See [MIGRATION.md](MIGRATION.md) for the engineering report, validation, and tooling limits. TypeScript/React preferences are recorded in [AGENTS.md](AGENTS.md).
+Domain code stays free of browser APIs, external input is validated before anything is written, and the `events` storage key, existing event IDs and version 1 backups remain compatible. Storage that fails validation blocks writes and offers a retry instead of being overwritten. [AGENTS.md](AGENTS.md) records the engineering conventions and [MIGRATION.md](MIGRATION.md) the move to React and TypeScript.
 
-The HTML source is `src/popup.html`, which Vite serves at `/popup.html` during development. The project-root `popup.html` and `manifest.json` are generated compatibility files, so an existing extension's popup URL always loads compiled JavaScript. Do not load `src/popup.html` directly as an extension page. After rebuilding, click **Reload** on `chrome://extensions`, close any old popup, and reopen the toolbar icon. Previously recorded errors may remain in Chrome's error list until cleared; check whether they recur after reloading.
+The Vite source entry is `src/popup.html`. The root `popup.html` and `manifest.json` are generated compatibility files and should not be edited or loaded directly. After a rebuild, the extension is reloaded on `chrome://extensions` and the popup reopened; errors from earlier builds can linger in Chrome's error list until cleared.
 
-The installed popup uses explicit 760 × 590 document dimensions. Viewport-based constraints and narrow-screen rules apply only to the web preview: applying them to a content-sized toolbar popup can trap it at Chrome's minimum 25 × 25 size, showing a tiny box with scrollbars even though the application rendered successfully.
+The installed popup sets explicit 760 × 590 document dimensions. Viewport-based sizing and the narrow-screen layout apply only to the web preview, because applied to a toolbar popup they can trap it at Chrome's minimum 25 × 25 size.
 
-Chrome popup API reference: https://developer.chrome.com/docs/extensions/reference/api/action
-PDF.js: https://github.com/mozilla/pdf.js
+## Design
 
-## Design refresh (November 2, 2026)
+The interface uses a blue-and-white visual system with readable labels and keyboard-navigable controls, sized so that all six calendar rows and the event form fit the 760 × 590 popup. [DESIGN.md](DESIGN.md) describes the visual tokens and [REVIEW.md](REVIEW.md) the design validation.
 
-The refreshed popup uses a blue-and-white visual system, readable labels, a full-height selected-day editor and arrow-key calendar navigation. All six calendar rows and Save event fit the 760 × 590 toolbar surface. See DESIGN.md for visual tokens and REVIEW.md for validation and limitations.
+## References
+
+- Chrome action (toolbar popup) API: https://developer.chrome.com/docs/extensions/reference/api/action
+- PDF.js: https://github.com/mozilla/pdf.js
