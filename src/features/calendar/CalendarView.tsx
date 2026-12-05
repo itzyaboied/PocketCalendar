@@ -1,5 +1,7 @@
 import { useId, useState } from 'react';
 import type { CalendarMode } from '../../domain/calendar-view';
+import type { EventDraftSession } from '../../domain/popup-session';
+import { occursOn } from '../../domain/recurrence';
 import { fromIsoDate, startOfMonth, toIsoDate } from '../../domain/dates';
 import type {
   CalendarEvent,
@@ -12,7 +14,18 @@ import { AgendaView } from './AgendaView';
 import { DayEditor } from './DayEditor';
 import { EditorDrawer } from './EditorDrawer';
 import { YearView } from './YearView';
+import {
+  readEventDraft,
+  readSessionChoice,
+  writeSessionChoice,
+} from '../../services/popup-session';
 
+const CALENDAR_MODES: readonly CalendarMode[] = [
+  'day',
+  'week',
+  'month',
+  'year',
+];
 const EDITOR_OPEN_KEY = 'pocket-calendar:editor-open';
 const CREATE_OPEN_KEY = 'pocket-calendar:create-open';
 
@@ -60,6 +73,7 @@ type CalendarWorkspaceProps = Omit<
   'todayRequest' | 'focusRequest'
 > & {
   initialDate?: string;
+  restoredDraft: EventDraftSession | null;
   editorOpen: boolean;
   onEditorOpenChange: (open: boolean) => void;
   createOpen: boolean;
@@ -74,7 +88,20 @@ export function CalendarView({
   focusRequest,
   ...props
 }: CalendarViewProps) {
-  const [mode, setMode] = useState<CalendarMode>('month');
+  const [mode, setMode] = useState<CalendarMode>(() =>
+    readSessionChoice('calendar-mode', CALENDAR_MODES, 'month'),
+  );
+  // Read once per popup opening: Today or a jump from Classes starts fresh.
+  const [storedDraft] = useState(readEventDraft);
+  const restoredDraft =
+    todayRequest === 0 && !focusRequest ? storedDraft : null;
+  const initialDate = focusRequest?.date ?? restoredDraft?.selectedDate;
+
+  function changeMode(next: CalendarMode) {
+    setMode(next);
+    writeSessionChoice('calendar-mode', next);
+  }
+
   const [editorOpen, setEditorOpen] = useRememberedOpen(EDITOR_OPEN_KEY);
   const [createOpen, setCreateOpen] = useRememberedOpen(CREATE_OPEN_KEY);
 
@@ -82,9 +109,10 @@ export function CalendarView({
     <CalendarWorkspace
       key={`${todayRequest}:${focusRequest?.version ?? 0}`}
       {...props}
-      {...(focusRequest ? { initialDate: focusRequest.date } : {})}
+      {...(initialDate ? { initialDate } : {})}
+      restoredDraft={restoredDraft}
       mode={mode}
-      onModeChange={setMode}
+      onModeChange={changeMode}
       editorOpen={editorOpen}
       onEditorOpenChange={setEditorOpen}
       createOpen={createOpen}
@@ -103,6 +131,7 @@ function CalendarWorkspace({
   mode,
   onModeChange,
   initialDate,
+  restoredDraft,
   editorOpen,
   onEditorOpenChange,
   createOpen,
@@ -118,8 +147,9 @@ function CalendarWorkspace({
     event: CalendarEvent;
     resetVersion: number;
   } | null>(null);
+  // Events at the same time keep the order they were added in.
   const dayEvents = events
-    .filter((event) => event.date === selected)
+    .filter((event) => occursOn(event, selected))
     .sort((left, right) => left.time.localeCompare(right.time));
 
   function selectDate(date: string) {
@@ -129,9 +159,10 @@ function CalendarWorkspace({
     setSelectionVersion((current) => current + 1);
   }
 
-  function editEvent(event: CalendarEvent) {
-    setSelected(event.date);
-    setDate(fromIsoDate(event.date));
+  /** A repeating event is edited from the day it was opened on. */
+  function editEvent(event: CalendarEvent, onDate = event.date) {
+    setSelected(onDate);
+    setDate(fromIsoDate(onDate));
     setEditRequest({ event, resetVersion: editorResetRequest });
     setSelectionVersion((current) => current + 1);
     // Editing needs the form, so reveal both the drawer and the create sheet.
@@ -158,7 +189,8 @@ function CalendarWorkspace({
 
   async function saveEvent(draft: EventDraft, id?: string) {
     await onSave(draft, id);
-    selectDate(draft.date);
+    // Stay on the open day when the saved event still falls on it.
+    selectDate(occursOn(draft, selected) ? selected : draft.date);
   }
 
   return (
@@ -225,6 +257,11 @@ function CalendarWorkspace({
           panelId={panelId}
           createOpen={createOpen}
           onCreateOpenChange={onCreateOpenChange}
+          restoredDraft={
+            selectionVersion === 0 && editorResetRequest === 0
+              ? restoredDraft
+              : null
+          }
         />
       </EditorDrawer>
     </div>

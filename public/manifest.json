@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pocket Calendar",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Your calendar, one click away. Import syllabus dates privately, without AI.",
   "minimum_chrome_version": "125",
   "permissions": ["storage"],

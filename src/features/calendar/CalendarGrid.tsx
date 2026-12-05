@@ -7,6 +7,7 @@ import {
   toIsoDate,
   validDate,
 } from '../../domain/dates';
+import { countEventsInMonth } from '../../domain/recurrence';
 import type { CalendarEvent, ClassDefinition } from '../../domain/types';
 import { MonthClassMarkers } from './MonthClassMarkers';
 
@@ -49,10 +50,11 @@ export function CalendarGrid({
   const pendingFocus = useRef<string | null>(null);
   const days = getCalendarDays(month);
   const visibleDates = new Set(days.map(toIsoDate));
-  const monthKey = toIsoDate(month).slice(0, 7);
-  const eventCount = events.filter((event) =>
-    event.date.startsWith(monthKey),
-  ).length;
+  const eventCount = countEventsInMonth(
+    events,
+    month.getFullYear(),
+    month.getMonth(),
+  );
   const tabStop = visibleDates.has(selected) ? selected : toIsoDate(month);
 
   useLayoutEffect(() => {

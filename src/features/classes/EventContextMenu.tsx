@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { CalendarEvent } from '../../domain/types';
+import { useLabels } from '../../hooks/useLabels';
 
 export type ClassEventAction =
   | 'change-class'
@@ -36,12 +37,13 @@ export function EventContextMenu({
   onAction,
   onClose,
 }: EventContextMenuProps) {
+  const labels = useLabels();
   const id = useId();
   const anchorName = `--event-menu-${id.replace(/[^a-z0-9-]/gi, '')}`;
   const menu = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
   const actions: { id: ClassEventAction; label: string }[] = [
-    { id: 'change-class', label: 'Change class…' },
+    { id: 'change-class', label: `${labels.changeClass}…` },
     { id: 'move-date', label: 'Move to date…' },
     { id: 'postpone-week', label: 'Postpone 1 week' },
     ...(event.time

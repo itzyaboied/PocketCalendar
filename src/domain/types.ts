@@ -1,10 +1,25 @@
-/** The persisted event shape, shared with version 1 JSON backups. */
+export type RepeatFrequency =
+  'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly';
+
+/** A repeating event is stored once; `date` is its first occurrence. */
+export interface EventRepeat {
+  frequency: RepeatFrequency;
+  /** Last date it may occur on (inclusive). Absent means it never ends. */
+  until?: string;
+}
+
+/**
+ * The persisted event shape, shared with version 1 JSON backups. `details`
+ * and `repeat` are left out when unused, so older data and backups stay valid.
+ */
 export interface CalendarEvent {
   id: string;
   title: string;
   date: string;
   time: string;
   course: string;
+  details?: string;
+  repeat?: EventRepeat;
 }
 
 export type EventDraft = Omit<CalendarEvent, 'id'>;

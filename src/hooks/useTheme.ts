@@ -1,22 +1,31 @@
-import { useEffect, useState } from 'react';
-import type { ThemeId } from '../domain/themes';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { removeCustomTheme, upsertCustomTheme } from '../domain/themes';
+import type {
+  CustomThemeDraft,
+  CustomThemeId,
+  ThemeChoice,
+  ThemeState,
+} from '../domain/themes';
 import {
   applyTheme,
   loadTheme,
+  previewCustomTheme,
   readThemeHint,
   saveTheme,
 } from '../services/theme-storage';
 
 /** The chosen theme is saved before the new colors are shown. */
 export function useTheme() {
-  const [theme, setTheme] = useState<ThemeId>(readThemeHint);
+  const [state, setState] = useState<ThemeState>(readThemeHint);
+  const current = useRef(state);
 
   useEffect(() => {
     let active = true;
     loadTheme().then(
       (saved) => {
         if (!active) return;
-        setTheme(saved);
+        current.current = saved;
+        setState(saved);
         applyTheme(saved);
       },
       () => {
@@ -28,11 +37,38 @@ export function useTheme() {
     };
   }, []);
 
-  async function changeTheme(next: ThemeId) {
+  async function commit(next: ThemeState) {
     await saveTheme(next);
-    setTheme(next);
+    current.current = next;
+    setState(next);
     applyTheme(next);
   }
 
-  return { theme, changeTheme };
+  async function changeTheme(theme: ThemeChoice) {
+    await commit({ ...current.current, theme });
+  }
+
+  /** Creates a theme, or updates the one with `id`, and switches to it. */
+  async function saveCustomTheme(draft: CustomThemeDraft, id?: CustomThemeId) {
+    await commit(upsertCustomTheme(current.current, draft, id));
+  }
+
+  async function deleteCustomTheme(id: CustomThemeId) {
+    await commit(removeCustomTheme(current.current, id));
+  }
+
+  /** Pass a draft to try its colors; pass null to return to the saved theme. */
+  const previewTheme = useCallback((draft: CustomThemeDraft | null) => {
+    if (draft) previewCustomTheme(draft);
+    else applyTheme(current.current);
+  }, []);
+
+  return {
+    theme: state.theme,
+    customThemes: state.customThemes,
+    changeTheme,
+    saveCustomTheme,
+    deleteCustomTheme,
+    previewTheme,
+  };
 }

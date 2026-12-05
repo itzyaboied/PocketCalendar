@@ -1,7 +1,9 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { fromIsoDate } from '../../domain/dates';
+import type { EventDraftSession } from '../../domain/popup-session';
 import type { CalendarEvent, EventDraft } from '../../domain/types';
 import { errorMessage } from '../../services/errors';
+import { clearEventDraft, saveEventDraft } from '../../services/popup-session';
 import { EventForm } from './EventForm';
 import { EventList } from './EventList';
 
@@ -22,6 +24,8 @@ interface DayEditorProps {
   /** Collapsing the create sheet gives the day's event list the full panel. */
   createOpen: boolean;
   onCreateOpenChange: (open: boolean) => void;
+  /** The unsaved form from before the popup closed, for this day only. */
+  restoredDraft?: EventDraftSession | null;
 }
 
 /** Editor state can reset independently from the selected calendar day. */
@@ -35,16 +39,32 @@ export function DayEditor({
   panelId,
   createOpen,
   onCreateOpenChange,
+  restoredDraft = null,
 }: DayEditorProps) {
   const headingId = useId();
   const sheetId = useId();
+  // A draft that edited an event is only usable while that event still exists.
+  const [restored] = useState(() => {
+    if (!restoredDraft) return null;
+    const event = restoredDraft.eventId
+      ? events.find((item) => item.id === restoredDraft.eventId)
+      : null;
+    if (event === undefined) return null;
+    return { event, draft: restoredDraft.draft };
+  });
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(
-    initialEditingEvent,
+    restored ? restored.event : initialEditingEvent,
   );
   const [formSession, setFormSession] = useState(0);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  // A fresh editor replaces any earlier draft, so it must not come back later.
+  useEffect(() => {
+    if (!restored) clearEventDraft();
+  }, [restored]);
+
   function resetForm() {
+    clearEventDraft();
     setEditingEvent(null);
     setFormSession((value) => value + 1);
     setActionError(null);
@@ -61,6 +81,7 @@ export function DayEditor({
   }
 
   function editEvent(event: CalendarEvent) {
+    clearEventDraft();
     setEditingEvent(event);
     setFormSession((value) => value + 1);
     setActionError(null);
@@ -98,7 +119,7 @@ export function DayEditor({
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="m5 8 5 5 5-5" />
           </svg>
-          {!createOpen && <span>{sheetLabel}</span>}
+          <span>{sheetLabel}</span>
         </button>
         <div className="create-sheet-body" id={sheetId} inert={!createOpen}>
           <div className="create-sheet-inner">
@@ -109,6 +130,16 @@ export function DayEditor({
               isSaving={isSaving}
               onSave={onSave}
               onCancel={resetForm}
+              {...(restored && formSession === 0
+                ? { initialDraft: restored.draft }
+                : {})}
+              onDraftChange={(draft) =>
+                saveEventDraft({
+                  selectedDate,
+                  eventId: editingEvent?.id ?? null,
+                  draft,
+                })
+              }
             />
           </div>
         </div>

@@ -1,8 +1,37 @@
 import { validDate } from './dates';
-import type { CalendarEvent, MergeResult } from './types';
+import { isRepeatFrequency } from './recurrence';
+import type { CalendarEvent, EventRepeat, MergeResult } from './types';
+
+export const MAX_DETAILS_LENGTH = 2_000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function parseDetails(value: unknown): string {
+  if (value === undefined || value === null) return '';
+  if (typeof value !== 'string' || value.trim().length > MAX_DETAILS_LENGTH) {
+    throw new Error('Keep event details under 2,000 characters.');
+  }
+  return value.trim();
+}
+
+function parseRepeat(value: unknown, date: string): EventRepeat | null {
+  if (value === undefined || value === null) return null;
+  if (!isRecord(value) || !isRepeatFrequency(value.frequency)) {
+    throw new Error('Choose a valid repeat option.');
+  }
+  const { frequency, until } = value;
+  if (until === undefined || until === null || until === '') {
+    return { frequency };
+  }
+  if (!validDate(until)) {
+    throw new Error('Choose a valid date to stop repeating.');
+  }
+  if (until < date) {
+    throw new Error('The repeat end date must be on or after the event date.');
+  }
+  return { frequency, until };
 }
 
 /** Validate data at the boundary rather than trusting form, file, or storage types. */
@@ -27,12 +56,17 @@ export function createEvent(value: unknown, id?: string): CalendarEvent {
     throw new Error('Enter a valid event time.');
   }
 
+  const details = parseDetails(value.details);
+  const repeat = parseRepeat(value.repeat, value.date);
+
   return {
     id: id || crypto.randomUUID(),
     title: value.title.trim(),
     date: value.date,
     time,
     course: typeof value.course === 'string' ? value.course.slice(0, 80) : '',
+    ...(details ? { details } : {}),
+    ...(repeat ? { repeat } : {}),
   };
 }
 
@@ -70,6 +104,8 @@ export function eventKey(event: CalendarEvent): string {
     event.time,
     event.title.toLowerCase().trim(),
     event.course.toLowerCase().trim(),
+    // Only repeating events add to the key, so existing identities are unchanged.
+    ...(event.repeat ? [event.repeat.frequency, event.repeat.until ?? ''] : []),
   ]);
 }
 

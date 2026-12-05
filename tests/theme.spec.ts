@@ -73,3 +73,100 @@ test('ignores an unknown saved theme and keeps the current one when saving fails
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'ocean');
   expect(await storedTheme(page)).toBe('neon');
 });
+
+async function chooseColor(page: Page, label: string, color: string) {
+  // Exercise the native control's change event without opening an OS color dialog.
+  const input = page.getByLabel(label, { exact: true });
+  await input.evaluate((element, value) => {
+    if (!(element instanceof HTMLInputElement))
+      throw new Error('Missing color input');
+    const descriptor = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value',
+    );
+    descriptor?.set?.call(element, value);
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+    element.dispatchEvent(new Event('change', { bubbles: true }));
+  }, color);
+  await expect(input).toHaveValue(color);
+}
+
+async function openThemes(page: Page) {
+  await page.getByRole('button', { name: 'Change theme', exact: true }).click();
+  return page.getByRole('group', { name: 'Change theme' });
+}
+
+test('creates, previews, edits, and deletes a custom theme', async ({
+  page,
+}) => {
+  await openCalendar(page);
+  let options = await openThemes(page);
+  await page.getByRole('button', { name: 'Create custom theme…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Create custom theme' });
+  await expect(dialog).toBeVisible();
+  await expect(options).toBeHidden();
+
+  // A name is required, and the colors preview live behind the dialog.
+  await dialog.getByRole('button', { name: 'Save theme' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Enter a theme name');
+  await chooseColor(page, 'Accent color', '#a8500f');
+  await chooseColor(page, 'Background color', '#fdf6e3');
+  expect(await paperColor(page)).toBe('rgb(253, 246, 227)');
+
+  // Cancel returns to the saved theme without storing anything.
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'ocean');
+  expect(await paperColor(page)).toBe('rgb(255, 255, 255)');
+  expect(await storedTheme(page)).toBeUndefined();
+
+  await openThemes(page);
+  await page.getByRole('button', { name: 'Create custom theme…' }).click();
+  await dialog.getByLabel('Theme name').fill('Autumn notes');
+  await chooseColor(page, 'Accent color', '#a8500f');
+  await chooseColor(page, 'Background color', '#fdf6e3');
+  await dialog.getByRole('button', { name: 'Save theme' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('status')).toContainText('Autumn notes');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'custom');
+  expect(await paperColor(page)).toBe('rgb(253, 246, 227)');
+  expect(await storedTheme(page)).toMatch(/^custom:/);
+
+  // It is listed, selected, and still applied after the popup reopens.
+  await page.reload();
+  expect(await paperColor(page)).toBe('rgb(253, 246, 227)');
+  options = await openThemes(page);
+  await expect(
+    options.getByRole('radio', { name: 'Autumn notes' }),
+  ).toBeChecked();
+
+  // Built-in themes still work, and switching back restores the custom colors.
+  await options.getByText('Midnight', { exact: true }).click();
+  expect(await paperColor(page)).toBe('rgb(20, 27, 43)');
+  await options.getByText('Autumn notes', { exact: true }).click();
+  expect(await paperColor(page)).toBe('rgb(253, 246, 227)');
+
+  // Edit to a dark background: text flips to light automatically.
+  await page.getByRole('button', { name: 'Edit Autumn notes' }).click();
+  const editor = page.getByRole('dialog', { name: 'Edit custom theme' });
+  await expect(editor.getByLabel('Theme name')).toHaveValue('Autumn notes');
+  await editor.getByLabel('Theme name').fill('Night notes');
+  await chooseColor(page, 'Background color', '#101418');
+  await editor.getByRole('button', { name: 'Save theme' }).click();
+  await expect(editor).toBeHidden();
+  expect(await paperColor(page)).toBe('rgb(16, 20, 24)');
+  expect(
+    await page.evaluate(() => getComputedStyle(document.body).colorScheme),
+  ).toBe('dark');
+
+  // Deleting the theme in use falls back to the default look.
+  await openThemes(page);
+  await page.getByRole('button', { name: 'Edit Night notes' }).click();
+  await editor.getByRole('button', { name: 'Delete theme' }).click();
+  await expect(editor).toBeHidden();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'ocean');
+  expect(await paperColor(page)).toBe('rgb(255, 255, 255)');
+  options = await openThemes(page);
+  await expect(options.getByText('Night notes')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'ocean');
+});

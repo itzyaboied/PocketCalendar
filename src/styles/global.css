@@ -6,6 +6,7 @@
 @import './event-menu.css';
 @import './class-dialogs.css';
 @import './theme.css';
+@import './settings.css';
 
 * {
   box-sizing: border-box;

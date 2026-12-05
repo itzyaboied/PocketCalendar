@@ -399,7 +399,8 @@ test('restores legacy backups, preserves existing IDs, and skips duplicate ident
   await uploadBackup();
   expect(await storedEvents(page)).toEqual(restored);
   await page.reload();
-  await expect(page.locator('.view[data-view="calendar"]')).toBeVisible();
+  // The popup reopens on the page that was open.
+  await expect(page.locator('.view[data-view="backup"]')).toBeVisible();
   expect(await storedEvents(page)).toEqual(restored);
 });
 
@@ -434,6 +435,7 @@ test('rejects invalid restore atomically without overwriting saved events', asyn
   await expect(page.getByRole('status')).toContainText('Could not restore:');
   expect(await storedEvents(page)).toEqual([existingEvent]);
   await page.reload();
-  await expect(page.locator('.view[data-view="calendar"]')).toBeVisible();
+  // The popup reopens on the page that was open.
+  await expect(page.locator('.view[data-view="backup"]')).toBeVisible();
   expect(await storedEvents(page)).toEqual([existingEvent]);
 });
